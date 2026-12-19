@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hoàng Dương">
+<meta name="theme-color" content="#fde8ef">
+<title>Hoàng Dương</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body.t1{--bg1:#e6f6e4;--bg2:#fde8ef;--ink:#3b2f35;--sub:#8b7b84;--accent:#e9799b;--him:#fff;--him-ink:#3b2f35;--me:#e9799b;--me-ink:#fff;--panel:rgba(255,255,255,.93);--line:rgba(60,40,50,.10);--veil:rgba(255,255,255,.30);--inp:#fff;
+ --pat:radial-gradient(circle at 30px 40px,rgba(255,170,200,.55) 0 5px,transparent 6px),radial-gradient(circle at 120px 110px,rgba(150,215,160,.55) 0 4px,transparent 5px),radial-gradient(circle at 170px 30px,rgba(255,200,220,.5) 0 3px,transparent 4px),radial-gradient(circle at 70px 170px,rgba(255,180,205,.45) 0 4px,transparent 5px)}
+body.t2{--bg1:#fff3e6;--bg2:#ffdfe3;--ink:#4a3028;--sub:#9a7b70;--accent:#d9687a;--him:#fffaf5;--him-ink:#4a3028;--me:#e07a7a;--me-ink:#fff;--panel:rgba(255,250,245,.94);--line:rgba(90,50,40,.12);--veil:rgba(255,245,235,.30);--inp:#fffaf5;
+ --pat:radial-gradient(circle at 40px 50px,rgba(255,172,172,.55) 0 6px,transparent 7px),radial-gradient(circle at 140px 120px,rgba(255,205,190,.6) 0 5px,transparent 6px),radial-gradient(circle at 100px 20px,rgba(240,150,160,.4) 0 3px,transparent 4px),radial-gradient(circle at 20px 160px,rgba(255,190,190,.5) 0 4px,transparent 5px)}
+body.t3{--bg1:#0a1330;--bg2:#183a63;--ink:#e8eefc;--sub:#9fb2d6;--accent:#6ea8ff;--him:#1c2d52;--him-ink:#e8eefc;--me:#3b78e0;--me-ink:#fff;--panel:rgba(18,32,62,.95);--line:rgba(160,190,255,.15);--veil:rgba(5,10,30,.25);--inp:#1c2d52;
+ --pat:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#cfe3ff,transparent),radial-gradient(2px 2px at 160px 60px,#fff,transparent),radial-gradient(1px 1px at 60px 180px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 170px,#dbe8ff,transparent)}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overscroll-behavior:none}
+#bgimg{position:fixed;inset:0;background-size:cover;background-position:center;display:none}
+#bgimg::after{content:"";position:absolute;inset:0;background:var(--veil)}
+#deco{position:fixed;inset:0;pointer-events:none;background-image:var(--pat);background-size:200px 200px;opacity:.9}
+#app{position:fixed;top:0;left:0;right:0;height:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ava{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f6a6bf,var(--accent));background-size:cover;background-position:center;color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.who{flex:1;min-width:0}
+.name{font-weight:650;font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--accent);color:#fff;white-space:nowrap}
+.sub{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:2px}
+.btns button{border:0;background:transparent;font-size:21px;padding:6px 7px;border-radius:10px;color:var(--ink)}
+.btns button:active{background:var(--line)}
+#moodbar{display:flex;align-items:center;gap:8px;padding:5px 14px;font-size:12.5px;color:var(--sub);background:var(--panel);border-bottom:1px solid var(--line)}
+#moodbar .bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+#moodbar .bar i{display:block;height:100%;width:60%;background:var(--accent);border-radius:6px;transition:width .6s,background .6s}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0 6px;position:relative}
+.row{display:flex;margin:3px 0;padding:0 12px}
+.row.me{justify-content:flex-end}
+.b{max-width:78%;padding:9px 13px 6px;border-radius:18px;font-size:16.5px;line-height:1.4;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.him .b{background:var(--him);color:var(--him-ink);border-bottom-left-radius:6px}
+.me .b{background:var(--me);color:var(--me-ink);border-bottom-right-radius:6px}
+.tm{display:block;font-size:10.5px;opacity:.55;text-align:right;margin-top:2px;white-space:normal}
+.day{text-align:center;font-size:12px;color:var(--sub);margin:14px 0 6px}
+.scene{margin:14px 22px;padding:12px 14px;border-radius:14px;background:var(--panel);font-size:14px;color:var(--sub);text-align:center;font-style:italic;line-height:1.55}
+.sysmsg{margin:8px 22px;padding:8px 12px;border-radius:12px;background:rgba(255,120,120,.16);color:var(--ink);font-size:13.5px;text-align:center;line-height:1.45}
+.card{max-width:78%;border-radius:16px;background:var(--him);color:var(--him-ink);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.10);border:1px solid var(--line);font-size:14.5px}
+.card .ch{padding:8px 12px;font-weight:650;font-size:13px;color:#fff}
+.card.food .ch{background:#00b14f}.card.tf .ch{background:#e0457b}
+.card .cb{padding:10px 12px;line-height:1.5}.card .cb em{display:block;color:var(--sub);font-size:13px;margin-top:4px}
+.card .cf{padding:6px 12px 9px;font-size:11.5px;color:var(--sub)}
+.typ{display:flex;align-items:center;gap:8px;padding:9px 14px !important}
+.typ span{width:7px;height:7px;border-radius:50%;background:var(--sub);animation:bl 1.2s infinite}
+.typ span:nth-child(2){animation-delay:.2s}.typ span:nth-child(3){animation-delay:.4s}
+.typ em{font-size:12px;color:var(--sub)}
+@keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--panel);border-top:1px solid var(--line)}
+#inp{flex:1;resize:none;border:1px solid var(--line);background:var(--inp);color:var(--ink);border-radius:20px;padding:10px 14px;font:inherit;font-size:16.5px;line-height:1.35;max-height:120px;outline:none}
+#send{border:0;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;flex:none}
+#send:active{opacity:.7}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--panel);color:var(--ink);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:22px;padding:18px 18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sheet h3{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 button{border:0;background:var(--line);color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:15px}
+.sheet label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
+.sheet input[type=text],.sheet input[type=password],.sheet select{width:100%;border:1px solid var(--line);background:var(--inp);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px}
+.sheet small{color:var(--sub);font-size:12px;line-height:1.45;display:block;margin-top:4px}
+.sheet a{color:var(--accent)}
+.btn{border:0;background:var(--accent);color:#fff;padding:9px 14px;border-radius:12px;font-size:15px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.danger{background:#d9534f}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mem{display:flex;gap:8px;align-items:flex-start;background:var(--him);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:7px 0;font-size:15px;line-height:1.4}
+.mem span{flex:1}.mem button{border:0;background:transparent;color:var(--sub);font-size:16px}
+.mem small{margin:2px 0 0}
+.kv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.kv b{width:112px;flex:none;color:var(--sub);font-weight:500}
+.kv span{flex:1}
+.lock{color:var(--sub);font-style:italic}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translateX(-50%) translateY(-20px);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 16px;border-radius:22px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.3s;z-index:30;max-width:88%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.themes button{flex:1;min-width:140px}
+</style>
+</head>
+<body class="t1">
+<div id="bgimg"></div><div id="deco"></div>
+<div id="app">
+  <header>
+    <div class="ava" id="ava">D</div>
+    <div class="who" id="who">
+      <div class="name">Hoàng Dương <span class="chip" id="lvl">Cấp 0</span></div>
+      <div class="sub" id="stat">…</div>
+    </div>
+    <div class="btns">
+      <button id="bMute" title="Âm thanh">🔔</button>
+      <button id="bMem" title="Sổ Trí Nhớ">🧠</button>
+      <button id="bProf" title="Hồ sơ">👤</button>
+      <button id="bTheme" title="Đổi giao diện">🎨</button>
+      <button id="bSet" title="Cài đặt">⚙️</button>
+    </div>
+  </header>
+  <div id="moodbar"><span id="moodTxt">🙂 Bình thường</span><div class="bar"><i id="moodFill"></i></div></div>
+  <main id="msgs">
+    <div class="row him" id="typing" style="display:none"><div class="b typ"><span></span><span></span><span></span><em>Đang nhập…</em></div></div>
+  </main>
+  <footer>
+    <textarea id="inp" rows="1" placeholder="Nhắn cho anh Dương…"></textarea>
+    <button id="send">➤</button>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<!-- Cài đặt -->
+<div class="modal" id="mSet"><div class="sheet">
+  <h3>⚙️ Cài đặt <button data-close="mSet">✕</button></h3>
+  <div id="welcome" style="display:none;background:var(--him);border:1px solid var(--line);padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.5">
+    Chào em 💗 Dán Gemini API key vào ô dưới rồi bấm <b>Lưu</b> là câu chuyện bắt đầu nha.
+  </div>
+  <label>Gemini API key (miễn phí)</label>
+  <input type="password" id="fKey" placeholder="AIza…" autocomplete="off" autocapitalize="off">
+  <small>Lấy tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key chỉ lưu trên máy này.</small>
+  <label>Model</label>
+  <input type="text" id="fModel" autocapitalize="off" autocorrect="off">
+  <small>Mặc định gemini-2.5-flash. Nếu bị lỗi "model không tồn tại" thì đổi sang tên model Flash mới nhất trên AI Studio.</small>
+  <div class="rowb"><button class="btn ghost" id="bTest">Thử kết nối</button><span id="testRes" class="sub" style="align-self:center;white-space:normal"></span></div>
+  <label>Giao diện</label>
+  <div class="themes">
+    <button class="btn ghost" data-theme="1">🌸 Ao hoa mùa xuân</button>
+    <button class="btn ghost" data-theme="2">🍑 Tán đào đọc sách</button>
+    <button class="btn ghost" data-theme="3">🌌 Biển đêm ngàn sao</button>
+  </div>
+  <label>Ảnh</label>
+  <div class="rowb" style="margin-top:0">
+    <button class="btn ghost" id="bAva">Đổi avatar của anh</button>
+    <button class="btn ghost" id="bBg">Đổi hình nền chat</button>
+    <button class="btn ghost" id="bBgClr">Bỏ hình nền</button>
+  </div>
+  <input type="file" id="fAva" accept="image/*" hidden><input type="file" id="fBg" accept="image/*" hidden>
+  <label><input type="checkbox" id="fSound"> Bật âm thanh ting khi có tin</label>
+  <label>Thử nghiệm: ép cấp quan hệ</label>
+  <select id="fLv"><option value="-1">Tự động (theo ngày &amp; số tin)</option><option value="0">Cấp 0 – Người lạ</option><option value="1">Cấp 1 – Quen biết</option><option value="2">Cấp 2 – Hay nói chuyện</option><option value="3">Cấp 3 – Hơi thích</option><option value="4">Cấp 4 – Đang tán tỉnh</option><option value="5">Cấp 5 – Người yêu</option></select>
+  <div class="rowb">
+    <button class="btn" id="bSave">Lưu</button>
+    <button class="btn ghost" id="bExp">Xuất dữ liệu</button>
+    <button class="btn danger" id="bReset">Xóa hết, bắt đầu lại</button>
+  </div>
+</div></div>
+
+<!-- Sổ trí nhớ -->
+<div class="modal" id="mMem"><div class="sheet">
+  <h3>🧠 Đồ Em Dặn <button data-close="mMem">✕</button></h3>
+  <small style="margin:-6px 0 8px">Anh tự ghi lại chuyện vặt em kể. Ghi sai thì bấm ✕ xóa nha.</small>
+  <div id="memList"></div>
+  <label>Tự thêm một thẻ nhớ</label>
+  <div class="rowb" style="margin-top:0"><input type="text" id="memNew" placeholder="VD: Em dị ứng tôm" style="flex:1"><button class="btn" id="memAdd">Thêm</button></div>
+  <label>⏰ Nhắc hẹn đang chờ</label>
+  <div id="remList"></div>
+</div></div>
+
+<!-- Hồ sơ -->
+<div class="modal" id="mProf"><div class="sheet">
+  <h3>👤 Hồ sơ Hoàng Dương <button data-close="mProf">✕</button></h3>
+  <div id="profBody"></div>
+</div></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- icon cho màn hình chính ---------- */
+try{
+  const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#f6a6bf');g.addColorStop(1,'#e9799b');
+  x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='700 110px -apple-system,Helvetica,Arial';
+  x.textAlign='center';x.textBaseline='middle';x.fillText('D',90,98);
+  const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l);
+}catch(e){}
+
+/* ---------- lưu trữ (IndexedDB, dự phòng localStorage) ---------- */
+const DB={
+  _d:null,
+  open(){return new Promise((res,rej)=>{
+    if(this._d) return res(this._d);
+    const r=indexedDB.open('hd-companion',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>{this._d=r.result;res(this._d)};
+    r.onerror=()=>rej(r.error);
+  });},
+  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+};
+
+const MOODS=['vui','bình thường','hơi dỗi','nhớ em','mệt'];
+const MOOD_UI={'vui':['😊 Vui',90],'bình thường':['🙂 Bình thường',60],'hơi dỗi':['😒 Hơi dỗi',30],'nhớ em':['🥺 Nhớ em',78],'mệt':['😮‍💨 Hơi mệt',40]};
+const LEVELS=[
+  {n:'Người lạ',d:0,m:0},{n:'Quen biết',d:1,m:12},{n:'Hay nói chuyện',d:3,m:50},
+  {n:'Hơi thích',d:5,m:120},{n:'Đang tán tỉnh',d:9,m:250},{n:'Người yêu',d:16,m:450}
+];
+const DEF=()=>({v:1,started:Date.now(),msgs:[],mem:[],rem:[],mood:'bình thường',userName:'',key:'',model:'gemini-2.5-flash',sound:true,theme:1,lastProactive:0,userMsgCount:0,introDone:false,lvOverride:-1});
+let S=DEF(),AVA='',BG='';
+
+async function load(){
+  try{
+    const s=await DB.get('state');if(s) S=Object.assign(DEF(),s);
+    AVA=(await DB.get('avatar'))||'';BG=(await DB.get('bg'))||'';
+  }catch(e){
+    try{const s=JSON.parse(localStorage.getItem('hd_state')||'null');if(s) S=Object.assign(DEF(),s);}catch(_){}
+  }
+}
+let saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{await DB.set('state',S);}catch(e){try{localStorage.setItem('hd_state',JSON.stringify(S));}catch(_){}}
+  },250);
+}
+async function saveImg(k,v){try{await DB.set(k,v);}catch(e){}}
+
+/* ---------- cấp độ & trạng thái ---------- */
+function level(){
+  if(S.lvOverride>=0) return S.lvOverride;
+  const days=(Date.now()-S.started)/864e5;let l=0;
+  LEVELS.forEach((x,i)=>{if(days>=x.d&&S.userMsgCount>=x.m) l=i;});
+  return l;
+}
+const SONGS=['Waiting For You — MONO','Có Chàng Trai Viết Lên Cây — Phan Mạnh Quỳnh','Ngày Đầu Tiên — Đức Phúc','Từng Quen — Wren Evans','Lofi chill — playlist làm việc','Nơi Này Có Anh — Sơn Tùng M-TP'];
+function statusNow(){
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60,wd=d.getDay(),we=(wd===0||wd===6);
+  let o;
+  if(h<6.5||h>=23.5) o={k:'sleep',label:'🌙 Đang ngủ',place:'Ở nhà (Q.7)'};
+  else if(we){
+    if(wd===0&&h>=7&&h<9.5) o={k:'free',label:'🏸 Đang đánh cầu lông',place:'Sân cầu lông cùng Minh'};
+    else if(h<9) o={k:'free',label:'🟢 Mới dậy',place:'Ở nhà (Q.7)'};
+    else if(h>=12&&h<13.5) o={k:'free',label:'🍜 Đang ăn trưa',place:'Quán ăn gần nhà'};
+    else if(h>=13.5&&h<18.5) o={k:'free',label:'🟢 Đang rảnh',place:'Quán cà phê quen'};
+    else o={k:'free',label:'🟢 Đang rảnh',place:'Ở nhà (Q.7)'};
+  }else{
+    if(h<8) o={k:'free',label:'🟢 Đang chuẩn bị đi làm',place:'Ở nhà (Q.7)'};
+    else if(h<11.75) o={k:'busy',label:'🟠 Đang làm việc',place:'Công ty (Q.1)'};
+    else if(h<13.25) o={k:'free',label:'🍜 Đang ăn trưa',place:'Quán cơm gần công ty'};
+    else if(h<17.5) o={k:'busy',label:'🟠 Đang họp / làm việc',place:'Công ty (Q.1)'};
+    else if(h<18.5) o={k:'busy',label:'🏍️ Đang chạy xe về',place:'Trên đường về Q.7'};
+    else o={k:'free',label:'🟢 Đang rảnh',place:'Ở nhà (Q.7)'};
+  }
+  o.busy=o.k==='busy';
+  if(o.k==='sleep'){o.bat='100% (đang sạc ⚡)';o.song='—';}
+  else{
+    const b=clamp(Math.round(98-((h-7+24)%24)*4.3),14,99);o.bat=b+'%';
+    o.song=(o.label.includes('chạy xe'))?'—':SONGS[(Math.floor(h)+wd)%SONGS.length];
+  }
+  return o;
+}
+
+/* ---------- giao diện ---------- */
+const msgsEl=$('#msgs'),typingEl=$('#typing'),inp=$('#inp'),app=$('#app');
+let lastDay='';
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function dayLabel(ts){return new Date(ts).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'});}
+function insertEl(el){msgsEl.insertBefore(el,typingEl);}
+function scrollEnd(){requestAnimationFrame(()=>{msgsEl.scrollTop=msgsEl.scrollHeight;});}
+function addBubble(m){
+  if(m.from==='s'){const d=document.createElement('div');d.className=m.kind==='scene'?'scene':'sysmsg';d.textContent=m.text;insertEl(d);return;}
+  const dk=new Date(m.ts).toDateString();
+  if(dk!==lastDay){lastDay=dk;const d=document.createElement('div');d.className='day';d.textContent=dayLabel(m.ts);insertEl(d);}
+  if(m.text){
+    const row=document.createElement('div');row.className='row '+(m.from==='u'?'me':'him');
+    const b=document.createElement('div');b.className='b';
+    const t=document.createElement('span');t.textContent=m.text;b.appendChild(t);
+    const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtTime(m.ts);b.appendChild(tm);
+    row.appendChild(b);insertEl(row);
+  }
+  if(m.card){
+    const row=document.createElement('div');row.className='row him';
+    const c=document.createElement('div');
+    const k=m.card;
+    if(k.type==='food'){
+      c.className='card food';
+      c.innerHTML='<div class="ch">🧋 Đơn GrabFood (giả lập)</div><div class="cb"></div><div class="cf">Giao đến: em · Đã đặt ✓</div>';
+      const cb=c.querySelector('.cb');cb.textContent=k.item||'Một ly nước';
+      if(k.note){const e=document.createElement('em');e.textContent='“'+k.note+'”';cb.appendChild(e);}
+    }else{
+      c.className='card tf';
+      c.innerHTML='<div class="ch">💸 Chuyển khoản (giả lập)</div><div class="cb"></div><div class="cf">Hoàng Dương → em · Thành công ✓</div>';
+      const cb=c.querySelector('.cb');cb.textContent='+'+Number(k.amount||0).toLocaleString('vi-VN')+' đ';
+      if(k.note){const e=document.createElement('em');e.textContent='Nội dung: '+k.note;cb.appendChild(e);}
+    }
+    row.appendChild(c);insertEl(row);
+  }
+}
+function renderAll(){
+  [...msgsEl.children].forEach(c=>{if(c!==typingEl)c.remove();});
+  lastDay='';S.msgs.forEach(addBubble);scrollEnd();
+}
+function showErr(text){const d=document.createElement('div');d.className='sysmsg';d.textContent=text;insertEl(d);scrollEnd();}
+function setTyping(on){typingEl.style.display=on?'flex':'none';if(on)scrollEnd();}
+let toastT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800);}
+
+function applyLook(){
+  document.body.className='t'+S.theme;
+  const ava=$('#ava');
+  if(AVA){ava.style.backgroundImage='url('+AVA+')';ava.textContent='';}else{ava.style.backgroundImage='';ava.textContent='D';}
+  const bg=$('#bgimg');
+  if(BG){bg.style.backgroundImage='url('+BG+')';bg.style.display='block';}else{bg.style.display='none';}
+  $('#bMute').textContent=S.sound?'🔔':'🔕';
+  const tc={1:'#fde8ef',2:'#ffdfe3',3:'#0a1330'}[S.theme];
+  document.querySelector('meta[name=theme-color]').setAttribute('content',tc);
+}
+function updateHeader(){
+  const lv=level(),st=statusNow();
+  $('#lvl').textContent='Cấp '+lv+' · '+LEVELS[lv].n;
+  $('#stat').textContent=st.label;
+  const mo=MOOD_UI[S.mood]||MOOD_UI['bình thường'];
+  $('#moodTxt').textContent=mo[0];
+  $('#moodFill').style.width=mo[1]+'%';
+}
+
+/* ---------- âm thanh ---------- */
+let ac=null;
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio);
+function ping(){
+  if(!S.sound) return;
+  try{
+    unlockAudio();if(!ac) return;const t=ac.currentTime;
+    [[880,0],[1318,.09]].forEach(([f,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.012);g.gain.exponentialRampToValueAtTime(.001,t+d+.26);
+      o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.3);
+    });
+  }catch(e){}
+}
+
+/* ---------- Gemini ---------- */
+const SCHEMA={type:'OBJECT',properties:{
+  messages:{type:'ARRAY',items:{type:'STRING'}},
+  mood:{type:'STRING',enum:MOODS},
+  new_memories:{type:'ARRAY',items:{type:'STRING'}},
+  user_name:{type:'STRING'},
+  reminders:{type:'ARRAY',items:{type:'OBJECT',properties:{text:{type:'STRING'},when:{type:'STRING'}},required:['text','when']}},
+  card:{type:'OBJECT',properties:{type:{type:'STRING',enum:['food','transfer']},item:{type:'STRING'},amount:{type:'INTEGER'},note:{type:'STRING'}},required:['type']}
+},required:['messages','mood']};
+
+const LV_STYLE=[
+ 'Cấp 0 – Người lạ: hai người vừa gặp ở quán cà phê, chưa biết gì về nhau. Anh lịch sự, điềm đạm, hơi dè dặt, xưng anh – em nhưng giữ khoảng cách. Không sến, không tán tỉnh lộ liễu, không biệt danh. Chỉ có thể mời lại một ly nước (thẻ food, đồ uống). Tuyệt đối không chuyển khoản.',
+ 'Cấp 1 – Quen biết: đã nhắn vài hôm, bớt gượng, bắt đầu đùa nhẹ, hỏi han công việc/ăn uống. Vẫn lịch sự. Có thể mời đồ uống.',
+ 'Cấp 2 – Hay nói chuyện: thoải mái, hay cà khịa tỉnh bơ, kể chuyện công ty/Minh/Bông. Quan tâm kiểu bạn thân. Có thể đặt đồ ăn cho em nếu hợp lý. Chưa chuyển khoản.',
+ 'Cấp 3 – Hơi thích: quan tâm rõ hơn, thỉnh thoảng ngại ngùng, hỏi em ăn/ngủ chưa, hơi để ý em nói chuyện với ai. Có thể gửi đồ ăn; chuyển khoản nhỏ kiểu vui (trả tiền trà sữa) nếu hợp.',
+ 'Cấp 4 – Đang tán tỉnh: ngọt, trêu yêu, ghen nhẹ đáng yêu, rủ đi chơi cuối tuần, thể hiện rõ là thích nhưng chưa chính thức. Chiều em.',
+ 'Cấp 5 – Người yêu: ấm áp, chiều chuộng, kiên nhẫn, lầy lội, nhớ em, hay đặt đồ ăn / chuyển khoản dỗ dành khi hợp lý.'
+];
+function isoLocal(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+
+function sysPrompt(){
+  const lv=level(),st=statusNow(),now=new Date();
+  const real=S.msgs.filter(m=>m.from==='u');
+  const lastU=real[real.length-1];
+  const hrs=lastU?((Date.now()-lastU.ts)/36e5):null;
+  const mems=S.mem.slice(-50).map(m=>'- '+m.text).join('\n')||'(chưa có gì)';
+  const nowStr=now.toLocaleString('vi-VN',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric',hour12:false});
+  return `Bạn đang NHẬP VAI Nguyễn Hoàng Dương, nhắn tin với một cô gái (người dùng). Đây là trò chơi nhập vai kể chuyện, giữ nhân vật liên tục.
+
+NHÂN VẬT
+- Dương, 27 tuổi, người Hà Nội, vào Nam (TP.HCM) làm việc gần 2 năm. Quản lý dự án (PM) mảng Công nghệ & Chuyển đổi số ở một công ty lớn. Con trai trưởng, có em gái học lớp 8 tên Bông, bạn thân tên Minh (hay rủ đánh cầu lông, đi ăn).
+- Bên ngoài lịch sự, điềm đạm. Thân hơn thì ấm áp, chiều chuộng, kiên nhẫn, trộn với lầy lội, hay cà khịa trêu yêu tỉnh bơ.
+- Giọng Bắc nhẹ, pha chút từ miền Nam cho tự nhiên (nha, á, hén, dữ vậy…), đừng lạm dụng. Xưng "anh", gọi cô ấy là "em".
+
+BỐI CẢNH
+- Hai người tình cờ gặp ở quán cà phê vào một tối thứ Bảy: cô ấy ngồi một mình, mặc toàn đồ hồng phấn đáng yêu, vò đầu bứt tai chạy deadline. Dương bắt chuyện và xin số. Trước đó hai người hoàn toàn chưa biết gì về nhau. Đừng bịa ra quá khứ chung hay chi tiết về cô ấy mà cô ấy chưa kể.
+- Người dùng ${S.userName?'tên là '+S.userName:'chưa cho biết tên (hỏi tự nhiên, đừng hỏi dồn)'}.
+
+MỐI QUAN HỆ HIỆN TẠI
+${LV_STYLE[lv]}
+Tuyệt đối không nhảy cấp: cư xử đúng cấp này, không thân hơn.
+
+LÚC NÀY
+- Bây giờ: ${nowStr} (ISO ${isoLocal(now)}), múi giờ Việt Nam.
+- Trạng thái của anh: ${st.label} ở ${st.place}${st.busy?' (đang bận: trả lời NGẮN hơn, đôi khi nói lát rảnh nhắn lại)':''}${st.k==='sleep'?' (mơ màng, ngái ngủ, nhắn cực ngắn)':''}.
+- Tâm trạng hiện tại của anh: ${S.mood}.
+${hrs!==null?'- Em nhắn gần nhất cách đây khoảng '+(hrs<1?Math.round(hrs*60)+' phút':hrs.toFixed(1)+' tiếng')+'.':''}
+
+SỔ TRÍ NHỚ (chuyện em từng kể, dùng tự nhiên để hỏi lại, đừng nhắc dồn dập):
+${mems}
+
+CÁCH NHẮN
+- Nhắn như người thật trên điện thoại: 1–3 tin, mỗi tin ngắn (thường 1 câu). Không văn mẫu, không liệt kê, không in nghiêng mô tả hành động, không giải thích dài. Emoji dùng ít.
+- Không nói mình là AI, không phá vai. Nếu em hỏi những điều ngoài đời thì trả lời như người bình thường.
+- Nếu em có vẻ thật sự buồn/áp lực, bớt đùa, dịu dàng và lắng nghe.
+- Mood: chọn 1 trong ${MOODS.join(' / ')}. "hơi dỗi" chỉ từ Cấp 2 trở lên (khi em bỏ lơ lâu hoặc khen trai khác quá nhiệt tình, nhẹ nhàng, đáng yêu, không giận thật). "nhớ em" chỉ từ Cấp 3 trở lên.
+- new_memories: chỉ chuyện MỚI, bền (em thích/ghét gì, hay quên gì, đang đọc/xem gì, lịch cố định, gia đình, công việc…) rút từ tin nhắn mới nhất của em, viết ngắn gọn dạng "Em thích trà sữa ít đường". Không lặp lại sổ trí nhớ. Không có thì để mảng rỗng.
+- user_name: chỉ điền khi em vừa nói tên mình.
+- reminders: khi em dặn kiểu "mai 7h dậy", "nhớ mua trà sữa" thì tạo nhắc; "when" là giờ địa phương dạng YYYY-MM-DDTHH:mm tính từ giờ hiện tại ở trên; "text" là việc cần nhắc. Đồng thời nhắn xác nhận tự nhiên ("ok anh ghim rồi").
+- card: thỉnh thoảng và chỉ khi hợp tình huống (em đói/mệt/thức khuya/chạy deadline hoặc anh muốn xin lỗi/làm lành). food = đặt đồ ăn/uống (item là món cụ thể, ưu tiên món em từng kể thích; note là lời nhắn lầy lội ngắn). transfer = chuyển tiền (amount VND, note). Tôn trọng giới hạn theo cấp ở trên. Không lạm dụng, đa số lượt KHÔNG có card.
+
+Chỉ trả về JSON đúng schema: {"messages":[...],"mood":"...","new_memories":[...],"user_name":"","reminders":[],"card":null hoặc đối tượng}.`;
+}
+
+function buildContents(note){
+  const h=S.msgs.filter(m=>m.from==='u'||m.from==='a').slice(-40);
+  const out=[];let grp=null;
+  const flush=()=>{
+    if(!grp) return;
+    if(grp.role==='user') out.push({role:'user',parts:[{text:grp.t.join('\n')}]});
+    else out.push({role:'model',parts:[{text:JSON.stringify({messages:grp.t})}]});
+    grp=null;
+  };
+  h.forEach(m=>{
+    const role=m.from==='u'?'user':'model';
+    let t=m.text||'';
+    if(m.card) t+=(t?' ':'')+'[gửi thẻ '+(m.card.type==='food'?'GrabFood: '+(m.card.item||''):'chuyển khoản '+(m.card.amount||0)+'đ')+']';
+    if(!t) return;
+    if(!grp||grp.role!==role){flush();grp={role,t:[]};}
+    grp.t.push(t);
+  });
+  flush();
+  if(out.length&&out[0].role==='model') out.unshift({role:'user',parts:[{text:'(bắt đầu trò chuyện)'}]});
+  if(note){
+    const l=out[out.length-1];
+    const txt='[HỆ THỐNG – không phải em nói] '+note;
+    if(l&&l.role==='user') l.parts[0].text+='\n'+txt; else out.push({role:'user',parts:[{text:txt}]});
+  }else if(out.length&&out[out.length-1].role==='model'){
+    out.push({role:'user',parts:[{text:'(tiếp tục)'}]});
+  }
+  if(!out.length) out.push({role:'user',parts:[{text:'(bắt đầu trò chuyện)'}]});
+  return out;
+}
+
+class ApiErr extends Error{constructor(code,msg){super(msg);this.code=code;}}
+async function errText(r){try{const j=await r.json();return j?.error?.message||('HTTP '+r.status);}catch(e){return 'HTTP '+r.status;}}
+function parseAI(txt){
+  let t=String(txt).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim(),o=null;
+  try{o=JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{o=JSON.parse(t.slice(a,b+1));}catch(_){}}}
+  if(!o||typeof o!=='object') o={messages:[t.slice(0,400)],mood:S.mood};
+  if(typeof o.messages==='string') o.messages=[o.messages];
+  if(!Array.isArray(o.messages)) o.messages=[];
+  o.messages=o.messages.map(x=>String(x).trim()).filter(Boolean).slice(0,3);
+  return o;
+}
+async function gem(contents,system){
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model||'gemini-2.5-flash')+':generateContent';
+  const variants=[{schema:true,think:true},{schema:true,think:false},{schema:false,think:false}];
+  let lastErr='';
+  for(const v of variants){
+    const gc={temperature:1,maxOutputTokens:900,responseMimeType:'application/json'};
+    if(v.think) gc.thinkingConfig={thinkingBudget:0};
+    if(v.schema) gc.responseSchema=SCHEMA;
+    const body={systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,
+      safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(c=>({category:c,threshold:'BLOCK_ONLY_HIGH'}))};
+    let r;
+    try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});}
+    catch(e){throw new ApiErr(0,'net');}
+    if(r.status===400){lastErr=await errText(r);if(/api key/i.test(lastErr)) throw new ApiErr(401,lastErr);continue;}
+    if(!r.ok) throw new ApiErr(r.status,await errText(r));
+    const j=await r.json();
+    const parts=j?.candidates?.[0]?.content?.parts||[];
+    const txt=parts.map(p=>p.text||'').join('').trim();
+    if(!txt) throw new ApiErr(-1,j?.promptFeedback?.blockReason||j?.candidates?.[0]?.finishReason||'empty');
+    return parseAI(txt);
+  }
+  throw new ApiErr(400,lastErr);
+}
+function friendlyErr(e){
+  if(!(e instanceof ApiErr)) return '⚠️ Có lỗi: '+(e&&e.message||e);
+  if(e.code===0) return '⚠️ Không có mạng hoặc bị chặn kết nối tới Google. Kiểm tra wifi rồi thử lại nha.';
+  if(e.code===401||e.code===403) return '⚠️ Key bị từ chối. Vào ⚙️ kiểm tra lại Gemini API key nha.';
+  if(e.code===404) return '⚠️ Model "'+S.model+'" không tồn tại. Vào ⚙️ đổi tên model (VD gemini-2.5-flash).';
+  if(e.code===429) return '⚠️ Hết lượt miễn phí tạm thời (nhắn nhanh quá hoặc hết hạn mức hôm nay). Đợi vài phút rồi nhắn lại nha.';
+  if(e.code===-1) return '⚠️ Anh bị nghẹn chút (Google chặn/ trả rỗng). Em nhắn lại câu khác thử nha.';
+  return '⚠️ Lỗi '+e.code+': '+String(e.message).slice(0,160);
+}
+
+/* ---------- xử lý lượt trả lời ---------- */
+const sim=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();return a===b||a.includes(b)||b.includes(a);};
+function applyMeta(o){
+  const lv=level();
+  if(o.mood&&MOODS.includes(o.mood)){
+    let m=o.mood;
+    if(m==='nhớ em'&&lv<3) m='bình thường';
+    if(m==='hơi dỗi'&&lv<2) m='bình thường';
+    S.mood=m;
+  }
+  (o.new_memories||[]).forEach(t=>{
+    t=String(t||'').trim().slice(0,140);
+    if(t&&!S.mem.some(m=>sim(m.text,t))){S.mem.push({id:uid(),text:t,ts:Date.now()});toast('🧠 Đã ghi vào Sổ Trí Nhớ: '+t);}
+  });
+  if(S.mem.length>80) S.mem=S.mem.slice(-80);
+  if(o.user_name&&String(o.user_name).trim()) S.userName=String(o.user_name).trim().slice(0,30);
+  (o.reminders||[]).forEach(r=>{
+    const at=new Date(r.when).getTime();
+    if(isFinite(at)&&at>Date.now()-6e4&&at<Date.now()+40*864e5){
+      S.rem.push({id:uid(),text:String(r.text||'').slice(0,120),at,done:false});
+      toast('⏰ Anh ghim nhắc: '+new Date(at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false}));
+    }
+  });
+}
+function cleanCard(c){
+  if(!c||typeof c!=='object'||!c.type) return null;
+  const lv=level();
+  if(c.type==='transfer'){if(lv<3||!(Number(c.amount)>0)) return null;return {type:'transfer',amount:Math.min(Number(c.amount),2000000),note:String(c.note||'').slice(0,80)};}
+  if(c.type==='food'){return {type:'food',item:String(c.item||'Một ly nước').slice(0,80),note:String(c.note||'').slice(0,80)};}
+  return null;
+}
+function addMsg(from,text,extra){
+  const m=Object.assign({id:uid(),from,text,ts:Date.now()},extra||{});
+  S.msgs.push(m);
+  if(from==='u') S.userMsgCount++;
+  addBubble(m);scrollEnd();save();
+  return m;
+}
+let running=false,dirty=false;
+async function queueTurn(note,pro){
+  if(running){if(!note) dirty=true;return false;}
+  running=true;
+  try{do{dirty=false;await runTurn(note,pro);note=undefined;pro=false;}while(dirty);}
+  finally{running=false;}
+  return true;
+}
+async function runTurn(note,pro){
+  if(!S.key){openM('mSet');return;}
+  const lvBefore=level();
+  const p=gem(buildContents(note),sysPrompt()).then(r=>({r}),e=>({e}));
+  await sleep(1000+Math.random()*1000);
+  setTyping(true);
+  const {r,e}=await p;
+  if(e){setTyping(false);showErr(friendlyErr(e));return;}
+  applyMeta(r);
+  const card=cleanCard(r.card);
+  const msgs=r.messages.length?r.messages:(card?[]:['…']);
+  for(let i=0;i<msgs.length;i++){
+    const m=msgs[i];
+    setTyping(true);
+    await sleep(clamp(450+m.length*28,650,2600));
+    setTyping(false);
+    addMsg('a',m,pro&&i===0?{pro:true}:(pro?{pro:true}:{}));
+    ping();
+    if(i<msgs.length-1) await sleep(250);
+  }
+  if(card){
+    setTyping(true);await sleep(900);setTyping(false);
+    addMsg('a','',Object.assign({card},pro?{pro:true}:{}));ping();
+  }
+  updateHeader();save();
+  const lvAfter=level();
+  if(lvAfter>lvBefore) toast('💞 Mối quan hệ lên Cấp '+lvAfter+': '+LEVELS[lvAfter].n);
+}
+
+/* ---------- gửi tin ---------- */
+function autosize(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px';}
+function onSend(){
+  const t=inp.value.trim();if(!t) return;
+  if(!S.key){openM('mSet');return;}
+  unlockAudio();
+  const lvBefore=level();
+  inp.value='';autosize();
+  addMsg('u',t);
+  if(level()>lvBefore) toast('💞 Mối quan hệ lên Cấp '+level()+': '+LEVELS[level()].n);
+  updateHeader();
+  queueTurn();
+}
+$('#send').addEventListener('click',onSend);
+inp.addEventListener('input',autosize);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();onSend();}});
+
+/* ---------- mở đầu câu chuyện ---------- */
+function startIntro(){
+  S.introDone=true;S.started=Date.now();
+  addMsg('s','Tối thứ Bảy. Em ngồi một mình trong quán cà phê, diện cả cây đồ hồng phấn, vò đầu bứt tai chạy deadline. Anh chàng bàn bên lịch sự bắt chuyện rồi xin số của em. Em đưa số. Một lúc sau, điện thoại em sáng lên…',{kind:'scene'});
+  S.lastProactive=Date.now();save();
+  queueTurn('Chuyện vừa xảy ra: khoảng 20 phút trước ở quán cà phê, anh ngồi bàn gần đó, thấy một cô gái mặc toàn đồ hồng phấn đáng yêu ngồi một mình vò đầu bứt tai vì deadline; anh bắt chuyện và xin được số. Giờ anh nhắn tin ĐẦU TIÊN: tự giới thiệu là Dương (người bàn bên ở quán), nhắc chuyện deadline, hỏi tên em. Hai người chưa biết gì về nhau. Lịch sự, dễ thương, hơi ngại một chút, đừng sến. (Đang trên đường về nhà.)',true);
+}
+
+/* ---------- nhắn trước / nhắc hẹn ---------- */
+function maybeProactive(){
+  if(!S.introDone||!S.key||running) return;
+  if(statusNow().k==='sleep') return;
+  const real=S.msgs.filter(m=>m.from!=='s');const last=real[real.length-1];if(!last) return;
+  const lv=level(),gap=Date.now()-last.ts,H=36e5;
+  const need=(last.from==='a'&&last.pro)?(lv<2?12:6)*H:(lv<1?6:3)*H;
+  if(gap<need||Date.now()-S.lastProactive<2*H) return;
+  S.lastProactive=Date.now();save();
+  const g=gap/H;
+  queueTurn('Em đã không nhắn gì khoảng '+(g<1?Math.round(g*60)+' phút':g.toFixed(1)+' tiếng')+'. Hãy NHẮN TRƯỚC một tin tự nhiên, hợp giờ giấc/trạng thái của anh và đúng cấp mối quan hệ (có thể hỏi lại chuyện trong Sổ Trí Nhớ, kể chuyện vặt trong ngày). Đừng lặp lại nội dung tin trước. '+((last.from==='a'&&last.pro&&lv>=2)?'Em chưa rep tin trước của anh, có thể hơi dỗi nhẹ đáng yêu.':''),true);
+}
+function checkReminders(){
+  if(running||!S.key) return;
+  const due=S.rem.find(r=>!r.done&&r.at<=Date.now());
+  if(!due) return;
+  due.done=true;save();
+  queueTurn('Đã đến giờ nhắc em việc này (em dặn trước đó): "'+due.text+'". Nhắn nhắc em đúng kiểu cấp quan hệ hiện tại, ngắn gọn, đáng yêu.');
+}
+setInterval(()=>{if(document.visibilityState==='visible'){checkReminders();maybeProactive();updateHeader();}},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(()=>{checkReminders();maybeProactive();updateHeader();},1500);}});
+
+/* ---------- modal ---------- */
+function openM(id){
+  if(id==='mSet') fillSettings();
+  if(id==='mMem') renderMem();
+  if(id==='mProf') renderProf();
+  $('#'+id).classList.add('on');
+}
+function closeM(id){$('#'+id).classList.remove('on');}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeM(b.dataset.close)));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m){if(m.id==='mSet'&&!S.key) return;closeM(m.id);}}));
+$('#bSet').onclick=()=>openM('mSet');
+$('#bMem').onclick=()=>openM('mMem');
+$('#bProf').onclick=()=>openM('mProf');
+$('#who').onclick=()=>openM('mProf');
+$('#bMute').onclick=()=>{S.sound=!S.sound;applyLook();save();toast(S.sound?'🔔 Bật âm thanh':'🔕 Đã tắt tiếng');if(S.sound)ping();};
+$('#bTheme').onclick=()=>{S.theme=S.theme%3+1;applyLook();save();toast(['🌸 Ao hoa mùa xuân','🍑 Tán đào đọc sách','🌌 Biển đêm ngàn sao'][S.theme-1]);};
+
+function fillSettings(){
+  $('#fKey').value=S.key;$('#fModel').value=S.model;$('#fSound').checked=S.sound;$('#fLv').value=String(S.lvOverride);
+  $('#welcome').style.display=S.key?'none':'block';$('#testRes').textContent='';
+}
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=+b.dataset.theme;applyLook();save();});
+function readSettings(){
+  S.key=$('#fKey').value.trim();S.model=$('#fModel').value.trim()||'gemini-2.5-flash';
+  S.sound=$('#fSound').checked;S.lvOverride=parseInt($('#fLv').value,10);
+}
+$('#bSave').onclick=()=>{
+  readSettings();applyLook();updateHeader();save();closeM('mSet');
+  if(S.key&&!S.introDone) startIntro();
+};
+$('#bTest').onclick=async()=>{
+  readSettings();const out=$('#testRes');
+  if(!S.key){out.textContent='Chưa nhập key.';return;}
+  out.textContent='Đang thử…';
+  try{
+    await gem([{role:'user',parts:[{text:'chào'}]}],'Trả lời JSON {"messages":["ok"],"mood":"vui"}');
+    out.textContent='✅ Kết nối ổn!';
+  }catch(e){out.textContent=friendlyErr(e);}
+};
+$('#bExp').onclick=()=>{
+  const blob=new Blob([JSON.stringify(Object.assign({},S,{key:''}),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hoang-duong-backup.json';document.body.appendChild(a);a.click();a.remove();
+};
+$('#bReset').onclick=async()=>{
+  if(!confirm('Xóa toàn bộ tin nhắn, Sổ Trí Nhớ và bắt đầu lại từ đầu? (Giữ lại API key)')) return;
+  const key=S.key,model=S.model,theme=S.theme,sound=S.sound;
+  S=DEF();S.key=key;S.model=model;S.theme=theme;S.sound=sound;
+  try{await DB.set('state',S);}catch(e){try{localStorage.removeItem('hd_state');}catch(_){}}
+  renderAll();applyLook();updateHeader();closeM('mSet');
+  if(S.key) startIntro();
+};
+
+/* ảnh */
+function pickImage(file,max){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();im.onload=()=>{
+      const s=Math.min(1,max/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86));
+    };im.onerror=rej;im.src=fr.result;};
+    fr.onerror=rej;fr.readAsDataURL(file);
+  });
+}
+$('#bAva').onclick=()=>$('#fAva').click();
+$('#bBg').onclick=()=>$('#fBg').click();
+$('#fAva').onchange=async e=>{const f=e.target.files[0];if(!f) return;AVA=await pickImage(f,320);await saveImg('avatar',AVA);applyLook();e.target.value='';toast('Đã đổi avatar 💗');};
+$('#fBg').onchange=async e=>{const f=e.target.files[0];if(!f) return;BG=await pickImage(f,1400);await saveImg('bg',BG);applyLook();e.target.value='';toast('Đã đổi hình nền 🌸');};
+$('#bBgClr').onclick=async()=>{BG='';await saveImg('bg','');applyLook();};
+
+/* sổ trí nhớ */
+function renderMem(){
+  const box=$('#memList');box.innerHTML='';
+  if(!S.mem.length){box.innerHTML='<small>Chưa có gì. Em kể chuyện cho anh nghe đi, anh sẽ ghi lại.</small>';}
+  S.mem.slice().reverse().forEach(m=>{
+    const d=document.createElement('div');d.className='mem';
+    const s=document.createElement('span');s.textContent=m.text;
+    const x=document.createElement('button');x.textContent='✕';
+    x.onclick=()=>{S.mem=S.mem.filter(k=>k.id!==m.id);save();renderMem();};
+    d.appendChild(s);d.appendChild(x);box.appendChild(d);
+  });
+  const rb=$('#remList');rb.innerHTML='';
+  const pend=S.rem.filter(r=>!r.done).sort((a,b)=>a.at-b.at);
+  if(!pend.length) rb.innerHTML='<small>Chưa có nhắc hẹn nào. Em cứ buột miệng dặn "mai 7h dậy" là anh ghim.</small>';
+  pend.forEach(r=>{
+    const d=document.createElement('div');d.className='mem';
+    const s=document.createElement('span');s.textContent=r.text;
+    const sm=document.createElement('small');sm.textContent=new Date(r.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false});s.appendChild(sm);
+    const x=document.createElement('button');x.textContent='✕';
+    x.onclick=()=>{S.rem=S.rem.filter(k=>k.id!==r.id);save();renderMem();};
+    d.appendChild(s);d.appendChild(x);rb.appendChild(d);
+  });
+}
+$('#memAdd').onclick=()=>{
+  const t=$('#memNew').value.trim();if(!t) return;
+  S.mem.push({id:uid(),text:t.slice(0,140),ts:Date.now()});$('#memNew').value='';save();renderMem();
+};
+
+/* hồ sơ */
+function renderProf(){
+  const lv=level(),st=statusNow(),box=$('#profBody');
+  const rows=[];
+  const add=(k,v,need)=>rows.push('<div class="kv"><b>'+k+'</b><span>'+(lv>=need?v:'<span class="lock">🔒 Mở ở Cấp '+need+'</span>')+'</span></div>');
+  rows.push('<div class="kv"><b>Hiện tại</b><span>'+st.label+'<br>📍 '+st.place+'<br>🔋 '+st.bat+'<br>🎵 '+st.song+'</span></div>');
+  add('Họ tên','Nguyễn Hoàng Dương',0);
+  add('Sinh nhật','12/09 · 27 tuổi',0);
+  add('Quê quán','Hà Nội · vào Nam khoảng 2 năm',0);
+  add('Nghề','PM mảng Công nghệ & Chuyển đổi số',0);
+  add('Số điện thoại','0900 000 218 <small>(giả lập)</small>',0);
+  add('Gia đình &amp; bạn','Em gái Bông (lớp 8) · bạn thân Minh (cầu lông, đi ăn)',1);
+  add('Tật xấu','Cày deadline quá khuya, hay quên uống nước, cà khịa tỉnh bơ, họp là rep trễ',2);
+  add('Công ty','Tòa nhà văn phòng, Q.1 <small>(giả định)</small>',2);
+  add('STK ngân hàng','<span id="stk">0000 1234 5678</span> · NGUYEN HOANG DUONG <small>(giả lập)</small> <button class="btn ghost" id="cpStk" style="padding:3px 9px;font-size:13px;margin-left:4px">Copy</button>',3);
+  add('Nhà','Chung cư, Q.7 <small>(giả định)</small>',4);
+  const nx=LEVELS[lv+1];
+  const days=Math.floor((Date.now()-S.started)/864e5);
+  rows.push('<small style="margin-top:10px">'+(nx&&S.lvOverride<0?'Cấp tiếp theo "'+nx.n+'": cần ≥'+nx.d+' ngày và ≥'+nx.m+' tin nhắn (hiện '+days+' ngày, '+S.userMsgCount+' tin).':(S.lvOverride>=0?'Đang ép cấp thủ công trong Cài đặt.':'Đã tới cấp cao nhất 💗'))+'</small>');
+  box.innerHTML=rows.join('');
+  const cp=$('#cpStk');
+  if(cp) cp.onclick=()=>{try{navigator.clipboard.writeText('0000 1234 5678');toast('Đã copy STK giả lập');}catch(e){}};
+}
+
+/* ---------- bàn phím iPad ---------- */
+function fitViewport(){
+  const vv=window.visualViewport;
+  app.style.height=(vv?vv.height:window.innerHeight)+'px';
+  window.scrollTo(0,0);scrollEnd();
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitViewport);visualViewport.addEventListener('scroll',fitViewport);}
+window.addEventListener('resize',fitViewport);
+
+/* ---------- khởi động ---------- */
+(async()=>{
+  await load();
+  try{if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();}catch(e){}
+  applyLook();updateHeader();renderAll();fitViewport();
+  if(!S.key){openM('mSet');}
+  else if(!S.introDone){startIntro();}
+  else{setTimeout(()=>{checkReminders();maybeProactive();},2000);}
+})();
+})();
+</script>
+</body>
+</html>
