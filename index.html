@@ -446,7 +446,7 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
   <div id="welcome" style="display:none;background:var(--surface2);padding:10px 12px;border-radius:12px;font-size:13.5px;margin-bottom:8px">Dán Gemini API key rồi bấm <b>Lưu</b> để bắt đầu nha.</div>
   <label>Danh sách API key — hết quota tự đổi key kế tiếp (lưu cố định trên máy, “Làm lại” không xóa)</label>
   <div id="keyList"></div>
-  <textarea id="fKeyAdd" placeholder="Dán 1 hoặc nhiều key (mỗi dòng 1 key, bắt đầu AIza…)" style="min-height:56px;margin-top:6px"></textarea>
+  <textarea id="fKeyAdd" placeholder="Dán 1 hoặc nhiều key (mỗi dòng 1 key, dạng AIza… hoặc AQ…)" style="min-height:56px;margin-top:6px"></textarea>
   <div class="rowb" style="margin-top:6px"><button class="btn" id="bKeyAdd">＋ Thêm key</button><button class="btn ghost" id="bTest">Thử tất cả</button><button class="btn ghost" id="bKeyRevive">Bỏ trạng thái nghỉ</button></div>
   <div class="rowb" style="margin-top:6px"><button class="btn ghost" id="bKeyExp">Xuất key</button><button class="btn ghost" id="bKeyImp">Nhập key</button><input type="file" id="fKeyImp" accept=".txt,.json,text/plain" hidden></div>
   <div id="testRes" style="font-size:12.5px;color:var(--sub);margin-top:6px"></div>
@@ -537,6 +537,7 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 <div class="modal" id="mNick"><div class="sheet small"><h3>Biệt danh <button data-close="mNick">✕</button></h3><label id="nickForLbl">Biệt danh</label><input type="text" id="nickInp"><div id="himNickEditWrap" style="display:none"><label>Đức Anh gọi em là</label><div class="rowb" style="margin-top:0"><input type="text" id="himNickInp" style="flex:1"><button class="btn ghost" id="himNickClr" type="button">Xóa</button></div></div><div class="rowb"><button class="btn" id="nickSave">Lưu</button></div></div></div>
 <div class="modal" id="mStk"><div class="sheet"><h3>Bộ Sticker <button data-close="mStk">✕</button></h3><div class="rowb" style="margin-top:0"><input type="text" id="stkNewName" placeholder="Tên bộ…" style="flex:1"><select id="stkNewOwner" style="width:auto"><option value="both">Chung</option><option value="me">Em</option><option value="him">Đức Anh</option></select><button class="btn" id="stkCreatePack">Tạo</button></div><div id="stkMgrList" style="margin-top:10px"></div><input type="file" id="fStkImg" accept="image/*" multiple hidden></div></div>
 <div class="modal" id="mAddC"><div class="sheet"><h3>Thêm liên hệ <button data-close="mAddC">✕</button></h3><label>Tên</label><input type="text" id="acName"><label>Vai trò</label><input type="text" id="acRole"><label>Tính cách</label><textarea id="acPers"></textarea><div class="rowb"><button class="btn" id="acCreate">Tạo</button></div></div></div>
+<div class="modal" id="mNoteRep"><div class="sheet small"><h3><span id="nrTitle">Trả lời ghi chú</span> <button data-close="mNoteRep">✕</button></h3><div class="mem" id="nrNote"></div><input type="text" id="nrInp" placeholder="Trả lời ghi chú…"><div class="rowb"><button class="btn" id="nrSend">Gửi</button><button class="btn ghost" id="nrOpen">Mở chat</button></div></div></div>
 <div class="modal" id="mMyNote"><div class="sheet small"><h3>Ghi chú IG <button data-close="mMyNote">✕</button></h3><input type="text" id="myNoteInp" maxlength="55"><div class="rowb"><button class="btn" id="myNoteSave">Đăng</button><button class="btn ghost" id="myNoteClr">Xóa</button></div></div></div>
 <div class="modal" id="mEdit"><div class="sheet small"><h3>Sửa tin <button data-close="mEdit">✕</button></h3><textarea id="editInp"></textarea><div class="rowb"><button class="btn" id="editSave">Lưu</button></div></div></div>
 <div class="modal" id="mImg" data-close="mImg"><img id="bigImg" alt="" style="max-width:100%;max-height:86vh;border-radius:14px"></div>
@@ -894,16 +895,29 @@ function renderComments(){
   p.cmts.forEach(c=>{const d=document.createElement('div');d.className='mem';d.innerHTML=`<span><b>${esc(c.u)}</b> ${esc(c.t)}</span>`;b.appendChild(d);});
 }
 $('#cmtSend').onclick=async()=>{
-  const t=$('#cmtInp').value.trim();if(!t)return;const p=S.posts.find(x=>x.id===curPostId);if(!p)return;
-  $('#cmtInp').value='';p.cmts.push({u:S.userHandle,t});save();renderComments();renderFeed();
-  if(p.author==='duong'&&hasKey()){
-    chatEvents('duong').push('Em vừa bình luận bài "'+p.cap.slice(0,35)+'": "'+t+'"');
-    try{
-      const r=await gem([{role:'user',parts:[{text:`Em (@${S.userHandle}) bình luận dưới bài "${p.cap}" của bạn là: "${t}". Follow: ${S.followState}. Trả 1 câu cmt ngắn đúng giọng Hoàng Đức Anh. JSON {"messages":["..."],"mood":"vui"}`}]}],sysPrompt('duong'));
-      if(r?.messages?.[0]){p.cmts.push({u:'ducanh.hoang',t:'@'+S.userHandle+' '+r.messages[0]});save();if($('#mComments').classList.contains('on'))renderComments();renderFeed();ping();}
-    }catch(e){}
-  }
+  const tx=$('#cmtInp').value.trim();if(!tx)return;const p=S.posts.find(x=>x.id===curPostId);if(!p)return;
+  $('#cmtInp').value='';p.cmts.push({u:S.userHandle,t:tx});save();renderComments();renderFeed();
+  const au=p.author,cid=au==='me'?'duong':au,igOk=(S.followState==='accepted'||!S.userPrivate);
+  if(!hasKey()||(au==='me'&&!igOk))return;
+  if(au==='duong'||au==='me')chatEvents('duong').push('Em vừa bình luận dưới bài "'+p.cap.slice(0,35)+'": "'+tx+'"');
+  try{
+    const note='[Bình luận IG] Em (@'+S.userHandle+') vừa bình luận dưới bài '+(au==='me'?'của em':'của '+(au==='duong'?'anh':'bạn'))+' "'+p.cap.slice(0,80)+'": "'+tx+'". Đọc diễn biến câu chuyện để chọn đúng cảm xúc, trả lời bằng 1 câu bình luận ngắn (trường messages, đúng giọng, không nhắc hệ thống).';
+    const r=await gem(cid==='duong'?await buildContents(note,'duong'):[{role:'user',parts:[{text:note}]}],sysPrompt(cid),null,{});
+    if(r&&r.messages&&r.messages[0]){const c=getContact(cid);p.cmts.push({u:cid==='duong'?'ducanh.hoang':(c?c.handle:'user'),t:'@'+S.userHandle+' '+r.messages[0]});save();if($('#mComments').classList.contains('on'))renderComments();renderFeed();ping();}
+  }catch(e){}
 };
+async function aiCommentOnMyPost(p){
+  if(!hasKey()||!(S.followState==='accepted'||!S.userPrivate))return;
+  await sleep(15000+Math.random()*30000);
+  try{
+    const note='[Bài IG mới] Em (@'+S.userHandle+') vừa đăng bài với caption: "'+p.cap.slice(0,120)+'". Anh vừa xem. Đọc diễn biến câu chuyện để chọn đúng cảm xúc rồi bình luận 1 câu ngắn dưới bài (trường messages). Nếu không hợp để bình luận thì để messages rỗng.';
+    const r=await gem(await buildContents(note,'duong'),sysPrompt('duong'),null,{});
+    p.likes=(p.likes||0)+1;
+    if(r&&r.messages&&r.messages[0]){p.cmts.push({u:'ducanh.hoang',t:r.messages[0]});S.acts.unshift({id:uid(),type:'like',ts:Date.now(),text:'ducanh.hoang đã bình luận bài của em: "'+r.messages[0].slice(0,60)+'"'});toast('💬 ducanh.hoang bình luận bài của em');ping();}
+    else S.acts.unshift({id:uid(),type:'like',ts:Date.now(),text:'ducanh.hoang đã thích bài viết của em.'});
+    save();if(curView==='vFeed')renderFeed();if($('#mComments').classList.contains('on'))renderComments();updateBadges();
+  }catch(e){}
+}
 
 /* ---------- PROFILE & FOLLOW REQUEST ---------- */
 function acceptFollow(){
@@ -996,7 +1010,7 @@ $('#npSubmit').onclick=async()=>{
   if(file){const data=await pickImage(file,1080);mediaId='post_'+uid();await putMedia(mediaId,data);}
   else imgUrl=artCard(cap,'me');
   if(npKind==='post'){
-    {const mp0={id:'p_'+uid(),author:'me',handle:S.userHandle,loc:loc||'Hà Nội',ts:Date.now(),bg:'linear-gradient(135deg,#ff9a9e,#fad0c4)',imgPrompt:cap,imgUrl,mediaId,cap,likes:1,liked:false,saved:false,cmts:[]};S.posts.unshift(mp0);if(!mediaId)upgradeImg(mp0,cap,'me',()=>{if(curView==='vFeed')renderFeed();});}
+    {const mp0={id:'p_'+uid(),author:'me',handle:S.userHandle,loc:loc||'Hà Nội',ts:Date.now(),bg:'linear-gradient(135deg,#ff9a9e,#fad0c4)',imgPrompt:cap,imgUrl,mediaId,cap,likes:1,liked:false,saved:false,cmts:[]};S.posts.unshift(mp0);if(!mediaId)upgradeImg(mp0,cap,'me',()=>{if(curView==='vFeed')renderFeed();});aiCommentOnMyPost(mp0);}
     if(S.followState==='accepted'||!S.userPrivate) chatEvents('duong').push('Em vừa đăng bài mới trên IG: "'+cap.slice(0,60)+'"');
   }else{
     S.stories.unshift({id:'st_'+uid(),author:'me',handle:S.userHandle,ts:Date.now(),imgUrl,mediaId,cap,seen:false});
@@ -1007,6 +1021,8 @@ $('#npSubmit').onclick=async()=>{
 };
 
 /* ---------- INBOX ---------- */
+let noteCid=null;
+function openNoteReply(c){noteCid=c.id;$('#nrTitle').firstChild.textContent='Trả lời ghi chú của '+dispName(c)+' ';$('#nrNote').textContent=c.note||'Online';$('#nrInp').value='';$('#mNoteRep').classList.add('on');}
 function renderInbox(){
   $('#inbHandle').textContent=S.userHandle;
   const nr=$('#notesRow');nr.innerHTML='';
@@ -1016,7 +1032,7 @@ function renderInbox(){
   (S.contacts||[]).filter(c=>c.unlocked).forEach(c=>{
     const d=document.createElement('div');d.className='note-card';
     d.innerHTML=`<div class="note-bub">${esc(c.note||'Online')}</div>${avatarHtml(c.id,'lg',false,false)}<div class="note-nm">${esc(dispName(c))}</div>`;
-    d.onclick=()=>{S.activeCid=c.id;c.unread=0;goView('chatView');};nr.appendChild(d);
+    d.onclick=()=>openNoteReply(c);nr.appendChild(d);
   });
   $('#itPrim').classList.toggle('on',inboxTab==='prim');$('#itReq').classList.toggle('on',inboxTab==='req');$('#itLock').classList.toggle('on',inboxTab==='lock');
   $('#reqCnt').textContent=S.followState==='pending'?'(1)':'';
@@ -1121,7 +1137,7 @@ function buildMW(m){
     if(m.rp){row.classList.add('rp-row');b.classList.add('rp');if(m.from==='a')b.innerHTML='<div class="rp-tag">🎬 Gặp mặt</div>';const t=document.createElement('div');t.textContent=m.text;b.appendChild(t);const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtTime(m.ts);b.appendChild(tm);}
     else if(isBigEmoji(m.text)&&!m.reply&&!m.storyReply){b.classList.add('big');b.textContent=m.text;}
     else{
-      if(m.storyReply){const sr=document.createElement('div');sr.className='dm-story';sr.textContent='📷 Trả lời story: "'+m.storyReply.cap.slice(0,38)+'"';b.appendChild(sr);}
+      if(m.storyReply){const sr=document.createElement('div');sr.className='dm-story';sr.textContent=(m.storyReply.kind==='note'?'📝 Trả lời ghi chú: "':'📷 Trả lời story: "')+m.storyReply.cap.slice(0,38)+'"';b.appendChild(sr);}
       if(m.reply){const q=document.createElement('div');q.className='q';q.textContent=(m.reply.from==='u'?'Bạn: ':dispName(getContact())+': ')+m.reply.text;b.appendChild(q);}
       const t=document.createElement('span');t.textContent=m.text;b.appendChild(t);
       const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtTime(m.ts)+(m.edited?' · đã sửa':'');b.appendChild(tm);
@@ -1212,7 +1228,7 @@ function openCardPopup(m,autoSfx){
 
 /* ---------- GEMINI API TỐI ƯU TỐC ĐỘ ---------- */
 const SCHEMA={type:'OBJECT',properties:{
-  messages:{type:'ARRAY',items:{type:'STRING'}},voice:{type:'STRING'},
+  feeling:{type:'STRING'},messages:{type:'ARRAY',items:{type:'STRING'}},voice:{type:'STRING'},
   image_prompt:{type:'STRING'},image_caption:{type:'STRING'},mood:{type:'STRING',enum:MOODS},
   react:{type:'STRING',enum:REACTS},sticker:{type:'STRING'},new_memories:{type:'ARRAY',items:{type:'STRING'}},
   user_nickname:{type:'STRING'},should_send:{type:'BOOLEAN'},
@@ -1249,9 +1265,9 @@ function sysPrompt(cid){
   const fewShot=isRP?`MẪU RP (Hành động -> Suy nghĩ ngông/tự luyến Free Indirect Discourse -> Câu ngắn -> Thoại):
 Đức Anh đứng đực ra mất hai giây. Thế là giận thật à? Rõ ràng năm phút trước còn cười hì hì cơ mà. Trai đẹp Hà Nội đi đâu cũng có người đón kẻ đưa, cuối cùng lại đứng khom lưng nhìn sắc mặt con mèo nhỏ này. Hắn thở hắt, xích lại gần:
 "Nào, lại sao nữa đấy? Xị mặt ra thế kia có cho anh biết tội không, hay bắt anh tự đoán đến sáng mai đây?"`:`MẪU NHẮN TIN IG DM (1-3 tin ngắn, tự nhiên, không chấm cuối mọi tin):
-• Mới nhắn sau tiệc Gia Huy: "Đức Anh lúc chiều đây. Chưa thấy ai gạt thẳng như em luôn đấy, cay quá nên tối nay tự mò IG nhắn lại luôn =))"
+• Mới nhắn sau tiệc Gia Huy: "Đức Anh lúc chiều đây. Chưa thấy ai gạt thẳng như em luôn đấy, cay quá nên tối nay tự mò IG nhắn lại luôn"
 • Bị hỏi sao có IG: "Xin cửa sau từ vợ thằng Huy đấy. Gửi follow rồi mà chưa thấy tiểu thư bấm duyệt, nhắn tạm vào đây cho đỡ quê =))"
-• Em bảo lười ăn sáng: "Lười thế =)) nay tính nhịn đến trưa luôn à. Công ty em mạn nào nhắn qua anh bấm app đặt hộp bánh cho"`;
+• Em bảo lười ăn sáng: "Lười thế. Nay tính nhịn đến trưa luôn à. Công ty em mạn nào nhắn qua anh bấm app đặt hộp bánh cho"`;
   return `Nhập vai **Hoàng Đức Anh** (@ducanh.hoang), 25t Hà Nội, chủ showroom xe sang Long Biên, sống Tây Hồ, bố mẹ Ba Đình (bố Quốc Thịnh, mẹ Thu Hằng), lái BMW M4 & Ducati V4 S, bạn thân Gia Huy/Đình Bách/Minh Quân. Ngông ngênh, lười nhác, mồm mép có duyên, chưa từng ngoại tình.
 - Với em: LUÔN "anh - em" (từ Cấp 4-5 mới gọi bé/xinh yêu/yêu ơi). Cấm "tao/mày" với em, cấm văn AI ("Chết tiệt", "ôn nhu", "sủng nịnh", "Xin lỗi nếu anh làm phiền").
 - Chế độ: ${isRP?'🎬 RP GẶP MẶT (Ngôi 3 giới hạn góc nhìn Đức Anh, KHÔNG viết hộ lời/hành động của em, 250-600 từ vào 1 chuỗi messages).':'💬 NHẮN TIN DM (1-3 tin ngắn, KHÔNG tiên tri).'}
@@ -1260,6 +1276,7 @@ function sysPrompt(cid){
 - Đã biết về em: Tên ${S.userName}, cao ~1m65, xinh như búp bê, dáng nóng bỏng, gu mềm mại. Các thứ khác CHƯA BIẾT nếu chưa có trong Sổ Trí Nhớ.
 - ${buildNarrativeAnchor(now)} · ${st.label} · ${S.daily.workMood}
 - Nếu gửi ảnh cho em: điền "image_prompt" mô tả ảnh bằng tiếng Anh + "image_caption" tiếng Việt (KHÔNG gửi icon suông).
+- Cảm xúc & emoticon: TRƯỚC khi viết, điền trường "feeling" (1 câu ngắn): đọc kỹ diễn biến câu chuyện vừa rồi để xác định cảm xúc THẬT của anh lúc này (vui, trêu, giận, dỗi, ngại, lo, nhớ, mệt…) rồi viết đúng cảm xúc đó. Tin nghiêm túc/giận/buồn/ngại/tình cảm thì KHÔNG dùng "=))". Chỉ dùng "=))" khi thật sự đang cười hoặc trêu, tối đa 1 trong 4 tin gần nhất; phần lớn tin kết thúc bằng chữ, không emoticon.
 - Nhật ký: ${diaryPromptBlock()} | Nhớ: ${S.mem.slice(-30).map(m=>m.text).join('; ')}
 ${fewShot}
 Trả JSON đúng schema.`;
@@ -1272,7 +1289,7 @@ async function buildContents(note,cid){
   for(let i=0;i<h.length;i++){
     const m=h[i],role=m.from==='u'?'user':'model';let t=m.text||'',x=null;
     if(m.rp&&t)t='[RP] '+t;
-    if(m.storyReply)t='(trả lời story "'+m.storyReply.cap+'") '+t;
+    if(m.storyReply)t=(m.storyReply.kind==='note'?'(trả lời ghi chú IG của anh: "':'(trả lời story "')+m.storyReply.cap+'") '+t;
     if(m.sharedPost)t='(share bài IG: "'+m.sharedPost.cap+'") '+t;
     if(m.voice)t+=(t?' ':'')+`(voice: "${m.voice}")`;
     if(m.media&&role==='user'&&i>=h.length-4&&m.media.kind==='image'){const u=await getMedia(m.media.id);if(u){x={inlineData:{mimeType:'image/jpeg',data:u.split(',')[1]}};t+=(t?' ':'')+'[em gửi ảnh]';}}
@@ -1310,7 +1327,7 @@ async function keysLoad(){
   S.key='';
 }
 function addKeys(txt){
-  const found=String(txt||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^AIza[0-9A-Za-z_\-]{20,}$/.test(x));let n=0;
+  const found=String(txt||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^(?:AIza|AQ\.?)[0-9A-Za-z_\-.]{16,}$/.test(x));let n=0;
   found.forEach(k=>{if(!KEYS.some(x=>x.k===k)){KEYS.push({k,cd:{},dead:'',n:0});n++;}});
   if(n)keysSave();return {n,dup:found.length-n,bad:String(txt||'').split(/[\s,;]+/).filter(Boolean).length-found.length};
 }
@@ -1423,6 +1440,7 @@ async function runTurn(note,pro,cid){
     if(r.new_post&&r.new_post.cap){{const np={id:'p_'+uid(),author:'duong',handle:'ducanh.hoang',loc:r.new_post.loc||'Hà Nội',ts:Date.now(),imgPrompt:r.new_post.image_prompt||r.new_post.cap,imgUrl:artCard(r.new_post.image_prompt||r.new_post.cap,'duong'),cap:r.new_post.cap,likes:128,liked:false,saved:false,cmts:[]};S.posts.unshift(np);upgradeImg(np,np.imgPrompt,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📷 Đức Anh vừa đăng ảnh mới!');}
     if(r.react_user_post&&r.react_user_post.post_id&&(S.followState==='accepted'||!S.userPrivate)){const up=S.posts.find(x=>x.id===r.react_user_post.post_id);if(up){up.likes++;if(r.react_user_post.comment)up.cmts.push({u:'ducanh.hoang',t:r.react_user_post.comment});S.acts.unshift({id:uid(),type:'like',ts:Date.now(),text:'ducanh.hoang đã bình luận: "'+(r.react_user_post.comment||'❤️')+'"'});}}
   }
+  if(isD&&!isRP){let used=S.msgs.filter(m=>m.from==='a'&&m.text).slice(-3).some(m=>/=\)+/.test(m.text));r.messages=(r.messages||[]).map(x=>{if(/=\)+/.test(x)){if(used)return x.replace(/\s*=\)+/g,'').trim()||x;used=true;}return x;});}
   const pm=Object.assign({},isRP?{rp:true}:{},pro?{pro:true}:{});
   for(const msg of (r.messages||[])){addMsg('a',msg,pm,cid);if(show)ping();await sleep(220);}
   if(isD&&r.voice&&S.aiVoice){addMsg('a','',Object.assign({voice:r.voice},pm),cid);if(show)ping();}
@@ -1569,7 +1587,7 @@ function fillSettings(){
 }
 function openSettings(){fillSettings();$('#welcome').style.display=hasKey()?'none':'block';$('#mSet').classList.add('on');}
 $('#profSetBtn').onclick=openSettings;$('#bInbSet').onclick=openSettings;
-$('#bKeyAdd').onclick=()=>{const r=addKeys($('#fKeyAdd').value);$('#fKeyAdd').value='';renderKeyList();toast(r.n?('Đã thêm '+r.n+' key'+(r.dup?(' · '+r.dup+' trùng'):'')):(r.bad?'Key phải bắt đầu bằng AIza…':'Key này có rồi'));if(r.n&&!S.introDone)$('#welcome').style.display='none';};
+$('#bKeyAdd').onclick=()=>{const r=addKeys($('#fKeyAdd').value);$('#fKeyAdd').value='';renderKeyList();toast(r.n?('Đã thêm '+r.n+' key'+(r.dup?(' · '+r.dup+' trùng'):'')):(r.bad?'Key không đúng dạng (AIza… hoặc AQ…)':'Key này có rồi'));if(r.n&&!S.introDone)$('#welcome').style.display='none';};
 $('#bTest').onclick=async()=>{
   const res=$('#testRes');if(!KEYS.length){res.textContent='Chưa có key';return;}
   res.style.whiteSpace='pre-line';res.textContent='Đang thử…';const out=[];
@@ -1636,7 +1654,9 @@ $('#bgDim').oninput=()=>{const v=+$('#bgDim').value/100;$('#bgDimV').textContent
 $('#bgDim').onchange=save;
 
 /* ---------- GHI CHÚ, THÊM LIÊN HỆ ---------- */
-$('#myNoteSave').onclick=()=>{S.myNote=$('#myNoteInp').value.trim();if(S.myNote)chatEvents('duong').push('Em vừa đặt ghi chú IG: "'+S.myNote+'"');save();$('#mMyNote').classList.remove('on');renderInbox();};
+$('#nrSend').onclick=()=>{const c=getContact(noteCid),tx=$('#nrInp').value.trim();if(!c||!tx)return;$('#mNoteRep').classList.remove('on');S.activeCid=c.id;c.unread=0;goView('chatView');sendUser({text:tx,storyReply:{kind:'note',cap:c.note||'Online',who:c.name}});};
+$('#nrOpen').onclick=()=>{const c=getContact(noteCid);if(!c)return;$('#mNoteRep').classList.remove('on');S.activeCid=c.id;c.unread=0;goView('chatView');};
+$('#myNoteSave').onclick=()=>{S.myNote=$('#myNoteInp').value.trim();if(S.myNote){chatEvents('duong').push('Em vừa đặt ghi chú IG: "'+S.myNote+'"');if(hasKey()&&S.introDone){const nt=S.myNote;setTimeout(()=>queueTurn('[Ghi chú IG] Em vừa đặt ghi chú IG: "'+nt+'". Anh vừa thấy. Nếu hợp thì rep lại ghi chú đó bằng 1 tin nhắn ngắn tự nhiên (đọc diễn biến câu chuyện để chọn đúng cảm xúc); không hợp thì should_send=false.',true,'duong'),10000+Math.random()*25000);}}save();$('#mMyNote').classList.remove('on');renderInbox();};
 $('#myNoteClr').onclick=()=>{S.myNote='';save();$('#mMyNote').classList.remove('on');renderInbox();};
 $('#bAddC').onclick=()=>{$('#acName').value='';$('#acRole').value='';$('#acPers').value='';$('#mAddC').classList.add('on');};
 $('#acCreate').onclick=()=>{const n=$('#acName').value.trim();if(!n)return;const h=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||('user'+uid());
