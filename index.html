@@ -451,14 +451,14 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
   <div class="rowb" style="margin-top:6px"><button class="btn ghost" id="bKeyExp">Xuất key</button><button class="btn ghost" id="bKeyImp">Nhập key</button><input type="file" id="fKeyImp" accept=".txt,.json,text/plain" hidden></div>
   <div id="testRes" style="font-size:12.5px;color:var(--sub);margin-top:6px"></div>
   <small>Mẹo: mỗi key nên tạo từ 1 dự án Google AI Studio khác nhau thì mới có quota riêng.</small>
-  <label>Model nhắn tin (nhanh nhất: gemini-2.5-flash-lite)</label><input type="text" id="fModel" placeholder="gemini-2.5-flash-lite">
+  <label>Model nhắn tin (tự nhập tên model)</label><input type="text" id="fModel" placeholder="gemini-3.6-flash">
   <label>Model riêng cho RP Gặp mặt (tùy chọn)</label><input type="text" id="fRpModel" placeholder="để trống = dùng chung">
-  <label>Model dự phòng khi model chính chậm/hết quota</label><input type="text" id="fFbModel" placeholder="gemini-2.5-flash-lite">
+  <label>Model dự phòng khi model chính chậm/hết quota (để trống = không dùng)</label><input type="text" id="fFbModel" placeholder="gemini-3.5-flash-lite">
   <label>Chờ model chính tối đa (giây) rồi đổi sang model dự phòng</label><input type="text" id="fSlow" inputmode="numeric" placeholder="25">
   <label>Mức suy nghĩ (chọn Tối giản để rep nhanh)</label>
   <select id="fThink"><option value="minimal">Tối giản (nhanh nhất)</option><option value="low">Thấp</option><option value="medium">Vừa</option></select>
   <label>Model vẽ ảnh Gemini (tùy chọn, để trống = chỉ dùng thẻ minh họa)</label><input type="text" id="fImgModel" list="imgModels" placeholder="VD: gemini-2.5-flash-image">
-  <datalist id="imgModels"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"><option value="gemini-3.1-flash-lite-image"></datalist>
+  <datalist id="imgModels"><option value="gemini-3.1-flash-image"><option value="gemini-3.1-flash-lite-image"></datalist>
   <small>Key free thường không được vẽ ảnh; lỗi thì app tự dùng thẻ minh họa.</small>
   <label>Giao diện Sáng / Tối</label>
   <div class="rowb" style="margin-top:4px"><button class="btn ghost" id="dmLight" style="flex:1">☀️ Sáng</button><button class="btn ghost" id="dmDark" style="flex:1">🌙 Tối</button></div>
@@ -646,7 +646,7 @@ const DEF=()=>({
   v:2,started:Date.now(),msgs:[],mem:[],rem:[],events:[],mood:'bình thường',
   userName:'Miên Miên',userHandle:'mienmien.xx',userBio:'22 · Hà Nội 🎀\nmatcha latte & strawberry addict 🍓\n🔒 private · dm only if i know u',
   userPrivate:true,followState:'pending',
-  key:'',model:'gemini-2.5-flash-lite',fbModel:'gemini-2.5-flash-lite',slowSec:25,imgModel:'',proactive:true,chatBgs:{},rpModel:'',think:'minimal',real:true,manualSend:true,popups:true,
+  key:'',model:'gemini-3.6-flash',fbModel:'gemini-3.5-flash-lite',slowSec:25,imgModel:'',proactive:true,chatBgs:{},rpModel:'',think:'minimal',real:true,manualSend:true,popups:true,
   aiImages:true,aiVoice:true,aiCall:true,aiSticker:true,autoDiary:true,sleepSchedule:false,himRecall:true,
   diary:{},diaryCounter:0,chatTheme:'default',darkMode:false,stickerPacks:[],sound:true,
   lastProactive:0,userMsgCount:0,introDone:false,lvOverride:-1,activeCid:'duong',mode:'chat',
@@ -672,7 +672,7 @@ function ensureState(){
   if(typeof S.userPrivate!=='boolean') S.userPrivate=true;
   if(!S.chatTheme) S.chatTheme='default';if(!S.think) S.think='minimal';
   if(!S.chatBgs) S.chatBgs={};
-  if(!S.fbModel) S.fbModel='gemini-2.5-flash-lite';if(!S.slowSec) S.slowSec=25;if(S.imgModel===undefined) S.imgModel='';
+  if(S.model==='gemini-2.5-flash-lite'||!S.model) S.model='gemini-3.6-flash';if(S.fbModel==='gemini-2.5-flash-lite'||S.fbModel===undefined) S.fbModel='gemini-3.5-flash-lite';if(!S.slowSec) S.slowSec=25;if(S.imgModel===undefined) S.imgModel='';
   if(S.proactive===undefined) S.proactive=true;
   [].concat(S.posts,S.stories).forEach(o=>{if(o&&typeof o.imgUrl==='string'&&/pollinations\.ai/.test(o.imgUrl)&&!o.mediaId)o.imgUrl=artCard(o.imgPrompt||o.cap,o.author,hashStr(o.id||'')%999);});
   Object.keys(S.chats).forEach(k=>(S.chats[k].msgs||[]).forEach(m=>{if(m.card&&typeof m.card.imgUrl==='string'&&/pollinations\.ai/.test(m.card.imgUrl)&&!m.card.mediaId)m.card.imgUrl=artCard(m.card.note,'duong',hashStr(m.id||'')%999);}));
@@ -1388,8 +1388,8 @@ function thinkConfigs(model,th){
 }
 function typingNote(t){const e=document.querySelector('#typing em');if(e)e.textContent=t||'Đang nhập…';}
 async function gem(contents,system,customSchema,opts){
-  const isRP=!!(opts&&opts.isRP),primary=(isRP&&S.rpModel&&S.rpModel.trim())?S.rpModel.trim():(S.model||'gemini-2.5-flash-lite');
-  const fb=(S.fbModel||'gemini-2.5-flash-lite').trim(),chain=[primary];if(fb&&fb!==primary)chain.push(fb);
+  const isRP=!!(opts&&opts.isRP),primary=(isRP&&S.rpModel&&S.rpModel.trim())?S.rpModel.trim():(S.model||'gemini-3.6-flash');
+  const fb=(S.fbModel||'').trim(),chain=[primary];if(fb&&fb!==primary)chain.push(fb);
   const th=S.think||'minimal',sys=[{category:'HARM_CATEGORY_HARASSMENT'},{category:'HARM_CATEGORY_HATE_SPEECH'},{category:'HARM_CATEGORY_SEXUALLY_EXPLICIT'},{category:'HARM_CATEGORY_DANGEROUS_CONTENT'}].map(x=>({category:x.category,threshold:'BLOCK_ONLY_HIGH'}));
   let lastE=null;
   for(let mi=0;mi<chain.length;mi++){
@@ -1555,7 +1555,7 @@ $('#dSaveManual').onclick=()=>{const t=$('#dText').value.trim();if(!t)return;con
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
 function keyStatus(k){
   if(k.dead)return {cls:'bad',txt:'✕ '+k.dead};
-  const now=Date.now(),c=k.cd[S.model||'gemini-2.5-flash-lite']||0;
+  const now=Date.now(),c=k.cd[S.model||'gemini-3.6-flash']||0;
   if(c>now)return {cls:'wait',txt:'⏳ nghỉ đến '+fmtClock(c)};
   return {cls:'ok',txt:'✓ sẵn sàng · '+(k.n||0)+' lượt'};
 }
@@ -1571,7 +1571,7 @@ function renderKeyList(){
   });
 }
 async function pingKey(k){
-  const model=S.model||'gemini-2.5-flash-lite';k.dead='';delete k.cd[model];
+  const model=S.model||'gemini-3.6-flash';k.dead='';delete k.cd[model];
   for(const {x:tc} of thinkConfigs(model,S.think||'minimal')){
     const gc={maxOutputTokens:30};if(tc)gc.thinkingConfig=tc;
     try{const t0=performance.now();await callApi(model,{contents:[{role:'user',parts:[{text:'Trả lời đúng 1 từ: ok'}]}],generationConfig:gc},{only:k,timeout:45000});keysSave();return '✓ '+((performance.now()-t0)/1000).toFixed(1)+'s ('+model+')';}
@@ -1599,7 +1599,7 @@ $('#bKeyExp').onclick=()=>{if(!KEYS.length)return toast('Chưa có key');dl('gem
 $('#bKeyImp').onclick=()=>$('#fKeyImp').click();
 $('#fKeyImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=addKeys(await f.text());renderKeyList();toast('Nhập '+r.n+' key mới');};
 $('#bSave').onclick=()=>{
-  S.model=$('#fModel').value.trim()||'gemini-2.5-flash-lite';S.rpModel=$('#fRpModel').value.trim();S.fbModel=$('#fFbModel').value.trim()||'gemini-2.5-flash-lite';
+  S.model=$('#fModel').value.trim()||'gemini-3.6-flash';S.rpModel=$('#fRpModel').value.trim();S.fbModel=$('#fFbModel').value.trim();
   S.slowSec=clamp(parseInt($('#fSlow').value)||25,8,90);S.imgModel=$('#fImgModel').value.trim();S.think=$('#fThink').value;S.lvOverride=parseInt($('#fLv').value);
   [['fSound','sound'],['fReal','real'],['fManual','manualSend'],['fPop','popups'],['fAiImg','aiImages'],['fAiVoice','aiVoice'],['fAiCall','aiCall'],['fAiSticker','aiSticker'],['fAutoDiary','autoDiary'],['fSleepSched','sleepSchedule'],['fHimRecall','himRecall'],['fProactive','proactive']].forEach(([id,k])=>{S[k]=$('#'+id).checked;});
   if($('#fKeyAdd').value.trim())addKeys($('#fKeyAdd').value);
