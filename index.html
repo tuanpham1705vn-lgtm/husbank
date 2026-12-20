@@ -305,6 +305,9 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 .kst{flex:1;min-width:110px}.kst.ok{color:#1c9d4a}.kst.wait{color:#d98a00}.kst.bad{color:#ed4956}
 .bg-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.bg-sw{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);padding:0}.bg-sw.on{border-color:var(--accent)}
 #msgs.has-bg .day,#msgs.has-bg .sysnotice,#msgs.has-bg .scene{background:rgba(0,0,0,.35);color:#fff;border-radius:12px;padding:3px 10px;display:table;margin-left:auto;margin-right:auto}
+.img-desc{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.58);color:#fff;font-size:11.5px;padding:5px 9px;border-radius:10px;line-height:1.3;pointer-events:none}
+.card .desc{font-size:12px;color:var(--sub);padding:2px 4px 4px;line-height:1.35}
+.b.hid{cursor:pointer;font-size:13px;color:var(--sub);background:var(--surface2) !important;border:1px dashed var(--dash)}
 </style>
 </head>
 <body class="mode-light" data-theme="default">
@@ -659,8 +662,11 @@ const DEF=()=>({
 });
 let S=DEF(),AVA='',MY_AVA='';
 
+function okVoice(v){v=String(v||'').trim();return v.length>=2&&!/https?:\/\/|www\.|\.(mp3|wav|m4a|ogg|aac)\b/i.test(v)&&/\p{L}/u.test(v);}
+const SEED_DESC={p_da1:'Anh đứng cạnh chiếc Porsche 911 xanh lục đậm trong showroom, áo thun đen + dây chuyền bạc, cười nhếch mép. Chụp ngang tầm ngực, ánh đèn vàng.',p_da2:'Anh tự chụp gương trong phòng gym tối, áo ba lỗ đen lộ xăm rồng ở xương quai xanh, tay cầm iPhone, cười nửa miệng. Tông đen xám.',p_gh1:'Nhóm bạn nam cụng ly whisky trong phòng lounge riêng, đèn tiệc vàng ấm. Chụp từ trên cao.',p_me1:'Em tự chụp gương: croptop trắng trễ vai + chân váy mini hồng pastel, cười ngọt. Tông hồng trắng.',p_me2:'Em cầm ly matcha latte đá và bánh dâu trong quán cà phê nắng, cardigan kem. Tông kem xanh nhạt.',p_me3:'Chân dung cận mặt, váy lụa hồng pastel, ánh đèn tối ấm, môi bóng. Tông hồng đào.',st_da1:'Ducati đỏ đỗ trong gara riêng buổi tối, ánh đèn kịch tính. Chụp chéo từ phía trước.',st_da2:'Nhìn qua vô-lăng BMW M4 ra hồ Tây ban đêm, có tay đeo nhẫn bạc và đồng hồ. Tông xanh đen, ánh đèn đường.',st_gh1:'Bàn bi-a trong lounge tối kèm vài ly cocktail. Tông xanh lục tối.',st_db1:'Quầy bar neon với ly whisky và đá. Tông hồng tím neon.'};
 function ensureState(){
   const d=DEF();
+  S.msgs=(S.msgs||[]).filter(m=>!m.voice||okVoice(m.voice));Object.keys(S.chats||{}).forEach(k=>{if(S.chats[k]&&Array.isArray(S.chats[k].msgs))S.chats[k].msgs=S.chats[k].msgs.filter(m=>!m.voice||okVoice(m.voice));});
   if(!Array.isArray(S.contacts)||!S.contacts.length) S.contacts=d.contacts;
   else BASE_CONTACTS().forEach(bc=>{if(!S.contacts.some(x=>x.id===bc.id)) S.contacts.push(bc);});
   if(!S.chats) S.chats={};if(!S.pinned) S.pinned={};if(!Array.isArray(S.milestones)) S.milestones=[];
@@ -671,6 +677,7 @@ function ensureState(){
   if(!S.followState) S.followState='pending';
   if(typeof S.userPrivate!=='boolean') S.userPrivate=true;
   if(!S.chatTheme) S.chatTheme='default';if(!S.think) S.think='minimal';
+  [].concat(S.posts,S.stories).forEach(o=>{if(o&&!o.imgDesc&&SEED_DESC[o.id])o.imgDesc=SEED_DESC[o.id];});
   if(!S.chatBgs) S.chatBgs={};
   if(S.model==='gemini-2.5-flash-lite'||!S.model) S.model='gemini-3.6-flash';if(S.fbModel==='gemini-2.5-flash-lite'||S.fbModel===undefined) S.fbModel='gemini-3.5-flash-lite';if(!S.slowSec) S.slowSec=25;if(S.imgModel===undefined) S.imgModel='';
   if(S.proactive===undefined) S.proactive=true;
@@ -779,6 +786,7 @@ function attachPostImg(box,p){
   im.onload=()=>box.classList.add('loaded');
   im.onerror=()=>{wait.innerHTML=`<div style="font-size:13px;font-weight:700">Chưa tải được ảnh</div><button class="btn ghost" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="event.stopPropagation()">↻ Tải lại</button>`;wait.querySelector('button').onclick=ev=>{ev.stopPropagation();im.src=artCard(p.imgPrompt||p.cap,p.author,Math.floor(Math.random()*999999));};};
   box.appendChild(wait);box.appendChild(im);
+  if(!p.mediaId&&p.author!=='me'&&(p.imgDesc||p.imgPrompt)){const ds=document.createElement('div');ds.className='img-desc';ds.textContent='📷 '+(p.imgDesc||p.imgPrompt);box.appendChild(ds);}
   if(p.mediaId){getMedia(p.mediaId).then(u=>{if(u) im.src=u;});}
   else{im.src=p.imgUrl||artCard(p.imgPrompt||p.cap,p.author);}
 }
@@ -877,7 +885,7 @@ function renderStorySlide(){
   const im=document.createElement('img');
   if(s.mediaId) getMedia(s.mediaId).then(u=>{if(u) im.src=u;});else im.src=s.imgUrl||artCard(s.cap,s.author);
   stg.prepend(im);
-  const cp=document.createElement('div');cp.className='sv-cap';cp.textContent=s.cap;stg.appendChild(cp);
+  const cp=document.createElement('div');cp.className='sv-cap';cp.textContent=s.cap+((!s.mediaId&&s.author!=='me'&&(s.imgDesc||s.imgPrompt))?'\n📷 '+(s.imgDesc||s.imgPrompt):'');cp.style.whiteSpace='pre-line';stg.appendChild(cp);
   let pct=0;const bar=bars.children[svIdx].querySelector('i');
   svTimer=setInterval(()=>{pct+=2;bar.style.width=pct+'%';if(pct>=100){svIdx++;if(svIdx>=svList.length)closeStory();else renderStorySlide();}},100);
 }
@@ -1111,9 +1119,15 @@ function gestures(bw,m){
 }
 function mkRow(m){const r=document.createElement('div');r.className='row '+(m.from==='u'?'me':'him');const bw=document.createElement('div');bw.className='bw';r.appendChild(bw);gestures(bw,m);return {row:r,bw};}
 
+const REVEALED=new Set();
+function dayIdx(ts){const a=new Date(ts),b=new Date(S.started||ts);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.max(0,Math.round((a-b)/864e5));}
+function mediaHidden(m){return !REVEALED.has(m.id)&&Date.now()-m.ts>864e5&&(dayIdx(m.ts)%10)<2;}
+function hiddenBox(m,what){const b=document.createElement('div');b.className='b hid';b.textContent='🙈 '+what+' ngày '+new Date(m.ts).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})+' đã ẩn cho nhẹ · chạm để tải';b.onclick=e=>{e.stopPropagation();REVEALED.add(m.id);refreshRow(m);};return b;}
 function buildMW(m){
   const mw=document.createElement('div');mw.className='mw';mw.dataset.id=m.id;
   if(m.deleted){const {row,bw}=mkRow(m);const b=document.createElement('div');b.className='b del';b.textContent=m.recalledByHim?(dispName(getContact('duong'))+' đã thu hồi tin nhắn'):'Đã thu hồi tin nhắn';bw.appendChild(b);mw.appendChild(row);return mw;}
+  const hidMedia=!!((m.sticker||(m.media&&m.media.kind==='image'))&&mediaHidden(m));
+  if(hidMedia){const {row,bw}=mkRow(m);bw.appendChild(hiddenBox(m,m.sticker?'Sticker':'Ảnh'));mw.appendChild(row);}
   if(m.sharedPost){
     const {row,bw}=mkRow(m);const sp=m.sharedPost,card=document.createElement('div');card.className='dm-post';
     card.innerHTML=`<div class="dm-post-hd">@${esc(sp.handle)}</div><div class="dm-post-img"></div><div class="dm-post-cap">${esc(sp.cap)}</div>`;
@@ -1130,8 +1144,8 @@ function buildMW(m){
     pl.onclick=e=>{e.stopPropagation();try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.voice);u.lang='vi-VN';u.rate=.95;u.pitch=.86;b.classList.add('playing');pl.textContent='⏸';u.onend=u.onerror=()=>{b.classList.remove('playing');pl.textContent='▶';};window.speechSynthesis.speak(u);}catch(_){tr.classList.add('on');}};
     bw.appendChild(b);mw.appendChild(row);
   }
-  if(m.sticker){const {row,bw}=mkRow(m);const b=document.createElement('div');b.className='b stk';const im=document.createElement('img');getMedia(m.sticker.mediaId).then(u=>{if(u)im.src=u;});b.appendChild(im);bw.appendChild(b);mw.appendChild(row);}
-  if(m.media){const {row,bw}=mkRow(m);const b=document.createElement('div');if(m.media.kind==='image'){b.className='b pic';const im=document.createElement('img');getMedia(m.media.id).then(u=>{if(u)im.src=u;});im.onclick=()=>{if(im.src){$('#bigImg').src=im.src;$('#mImg').classList.add('on');}};b.appendChild(im);}else{b.className='b file';b.textContent='📄 '+m.media.name;}bw.appendChild(b);mw.appendChild(row);}
+  if(m.sticker&&!hidMedia){const {row,bw}=mkRow(m);const b=document.createElement('div');b.className='b stk';const im=document.createElement('img');getMedia(m.sticker.mediaId).then(u=>{if(u)im.src=u;});b.appendChild(im);bw.appendChild(b);mw.appendChild(row);}
+  if(m.media&&!hidMedia){const {row,bw}=mkRow(m);const b=document.createElement('div');if(m.media.kind==='image'){b.className='b pic';const im=document.createElement('img');getMedia(m.media.id).then(u=>{if(u)im.src=u;});im.onclick=()=>{if(im.src){$('#bigImg').src=im.src;$('#mImg').classList.add('on');}};b.appendChild(im);}else{b.className='b file';b.textContent='📄 '+m.media.name;}bw.appendChild(b);mw.appendChild(row);}
   if(m.text){
     const {row,bw}=mkRow(m);const b=document.createElement('div');b.className='b';
     if(m.rp){row.classList.add('rp-row');b.classList.add('rp');if(m.from==='a')b.innerHTML='<div class="rp-tag">🎬 Gặp mặt</div>';const t=document.createElement('div');t.textContent=m.text;b.appendChild(t);const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtTime(m.ts);b.appendChild(tm);}
@@ -1146,9 +1160,11 @@ function buildMW(m){
   }
   if(m.card){
     const {row,bw}=mkRow(m);const k=m.card,c=document.createElement('div');c.className='card'+(k.type==='snap'?' snap':k.type==='call'?' call':'');
-    if(k.type==='snap'){
+    const hidSnap=k.type==='snap'&&mediaHidden(m);
+    if(k.type==='snap'&&hidSnap){c.innerHTML='<div class="cap">🙈 Ảnh ngày '+new Date(m.ts).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})+' đã ẩn cho nhẹ · chạm để tải</div>';}
+    else if(k.type==='snap'){
       const url=k.imgUrl||artCard(k.note||'casual candid selfie in Hanoi','duong');
-      c.innerHTML=`<div class="ph"><span>Đang tải ảnh…</span><img src="${esc(url)}" onload="this.previousElementSibling.style.display='none'"></div><div class="cap">${esc(k.note||'')}</div>`;
+      c.innerHTML=`<div class="ph"><span>Đang tải ảnh…</span><img src="${esc(url)}" onload="this.previousElementSibling.style.display='none'"></div><div class="cap">${esc(k.note||'')}</div>${(k.desc||k.prompt)?'<div class="desc">📷 '+esc(k.desc||k.prompt)+'</div>':''}`;
       if(k.mediaId)getMedia(k.mediaId).then(u=>{const im=c.querySelector('img');if(u&&im)im.src=u;});
     }else if(k.type==='call'){
       c.innerHTML=`<div class="ch"><span>📞 Cuộc gọi nhỡ</span><span>${fmtTime(m.ts)}</span></div><div class="cb"><b>${esc(dispName(getContact('duong')))}</b><em>${esc(k.note||'Anh gọi lúc em không nghe')}</em></div><div class="cf"><button>Gọi lại</button></div>`;
@@ -1158,7 +1174,7 @@ function buildMW(m){
       const tag=k.type==='food'?'🧋 GrabFood':k.type==='transfer'?'💸 Chuyển khoản':k.type==='music'?'🎵 Bài hát':(k.tag||'Thông báo');
       c.innerHTML=`<div class="ch"><span>${esc(tag)}</span><span>Mở →</span></div><div class="cb"><b>${esc(title)}</b><em>${esc(k.note||k.artist||k.subtitle||'')}</em></div><div class="cf"><span>Chạm để xem</span><span>${fmtTime(m.ts)}</span></div>`;
     }
-    c.onclick=()=>{if(Date.now()-lastLong>=600)openCardPopup(m,false);};
+    c.onclick=()=>{if(hidSnap){REVEALED.add(m.id);refreshRow(m);return;}if(Date.now()-lastLong>=600)openCardPopup(m,false);};
     bw.appendChild(c);mw.appendChild(row);
   }
   const rxs=m.rx?Object.values(m.rx).join(''):'';
@@ -1204,15 +1220,18 @@ function openCallPopup(){
 function openCardPopup(m,autoSfx){
   if(!m||!m.card)return;if(m.card.type==='call'){openCallPopup();return;}
   const k=m.card,mp=$('#mPop');mp.innerHTML='';const box=document.createElement('div');box.className='pop-box';
-  const x=document.createElement('button');x.className='pop-close';x.textContent='✕';x.onclick=closePop;box.appendChild(x);
+  const x=document.createElement('button');x.className='pop-close';x.textContent='✕';box.appendChild(x);
+  const popReacts=()=>`<div class="rxrow" style="margin-top:10px">${REACTS.map(e=>'<button data-rx="'+e+'">'+e+'</button>').join('')}</div><button class="btn ghost pop-skip" style="width:100%;margin-top:6px">Đóng</button>`;
+  const wirePop=()=>{box.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{setReaction(m,'me',b.dataset.rx);closePop();});const sk=box.querySelector('.pop-skip');if(sk)sk.onclick=closePop;const xx=box.querySelector('.pop-close');if(xx)xx.onclick=closePop;};
   if(k.type==='snap'){
     const url=k.imgUrl||artCard(k.note||'casual candid selfie in Hanoi','duong');
-    box.classList.add('pop-snap');box.innerHTML+=`<div class="ps-frame"><img id="psImg" src="${esc(url)}"></div><div style="font-size:15px;font-weight:700;padding:10px 4px">${esc(k.note||'')}</div><button class="btn" style="width:100%">❤️ Thả tim</button>`;
+    box.classList.add('pop-snap');box.innerHTML+=`<div class="ps-frame"><img id="psImg" src="${esc(url)}"></div><div style="font-size:15px;font-weight:700;padding:10px 4px 2px">${esc(k.note||'')}</div>${(k.desc||k.prompt)?'<div style="font-size:12.5px;color:var(--sub);padding:0 4px 4px">📷 '+esc(k.desc||k.prompt)+'</div>':''}${popReacts()}`;
     if(k.mediaId)getMedia(k.mediaId).then(u=>{const im=box.querySelector('#psImg');if(u&&im)im.src=u;});
-    box.querySelector('.btn').onclick=()=>{setReaction(m,'me','❤️');closePop();};
+    wirePop();
   }else if(k.type==='music'){
     box.classList.add('pop-music');const q=encodeURIComponent([k.item,k.artist].filter(Boolean).join(' '));
-    box.innerHTML+=`<div class="pm-vinyl"></div><div style="font-size:17px;font-weight:700">${esc(k.item||'Bài hát')}</div><div style="font-size:13px;opacity:.75;margin:3px 0 12px">${esc(k.artist||'')}</div><div style="display:flex;gap:8px;justify-content:center"><a class="btn" target="_blank" href="${esc(k.url||'https://www.youtube.com/results?search_query='+q)}">YouTube</a><a class="btn ghost" target="_blank" href="https://open.spotify.com/search/${q}">Spotify</a></div>`;
+    box.innerHTML+=`<div class="pm-vinyl"></div><div style="font-size:17px;font-weight:700">${esc(k.item||'Bài hát')}</div><div style="font-size:13px;opacity:.75;margin:3px 0 12px">${esc(k.artist||'')}</div><div style="display:flex;gap:8px;justify-content:center"><a class="btn" target="_blank" href="${esc(k.url||'https://www.youtube.com/results?search_query='+q)}">YouTube</a><a class="btn ghost" target="_blank" href="https://open.spotify.com/search/${q}">Spotify</a></div><button class="btn ghost pop-skip" style="width:100%;margin-top:10px">Đóng</button>`;
+  wirePop();
   }else{
     const grads={food:'linear-gradient(135deg,#00b14f,#008a3d)',transfer:'linear-gradient(135deg,#3797f0,#6c5ce7)',pink:'linear-gradient(135deg,#ff6b9d,#c44569)',lavender:'linear-gradient(135deg,#a18cd1,#fbc2eb)'};
     const bg=k.type==='food'?grads.food:k.type==='transfer'?grads.transfer:(grads[k.accent]||grads.lavender),hasAmt=Number(k.amount)>0;
@@ -1220,24 +1239,24 @@ function openCardPopup(m,autoSfx){
     const title=k.type==='food'?(k.item||'Đồ ăn uống'):k.type==='transfer'?'Chuyển khoản tới em':(k.title||'Thông báo');
     const rows=Array.isArray(k.rows)?k.rows:(k.type==='transfer'?[{k:'Người gửi',v:'HOANG DUC ANH'},{k:'Thời gian',v:fmtTime(m.ts)}]:[{k:'Người đặt',v:'Hoàng Đức Anh'}]);
     box.style.setProperty('--pd-bg',bg);
-    box.innerHTML+=`<div class="pd-top"><div class="pd-pill">${esc(tag)}</div><div class="pd-title">${esc(title)}</div>${hasAmt?'<div class="pd-amt">+'+Number(k.amount).toLocaleString('vi-VN')+' đ</div>':''}</div><div class="pd-body"><div class="pd-rows">${rows.map(r=>`<div class="pd-row"><span>${esc(r.k)}</span><b>${esc(r.v)}</b></div>`).join('')}</div>${k.note?'<div class="pd-note">“'+esc(k.note)+'”</div>':''}<button class="pd-btn">${esc(k.cta||'Nhận & Thả tim 💗')}</button></div>`;
-    box.querySelector('.pd-btn').onclick=()=>{setReaction(m,'me','❤️');closePop();};if(autoSfx)sfx(k.type);
+    box.innerHTML+=`<div class="pd-top"><div class="pd-pill">${esc(tag)}</div><div class="pd-title">${esc(title)}</div>${hasAmt?'<div class="pd-amt">+'+Number(k.amount).toLocaleString('vi-VN')+' đ</div>':''}</div><div class="pd-body"><div class="pd-rows">${rows.map(r=>`<div class="pd-row"><span>${esc(r.k)}</span><b>${esc(r.v)}</b></div>`).join('')}</div>${k.note?'<div class="pd-note">“'+esc(k.note)+'”</div>':''}<button class="pd-btn">${esc((k.cta||'Nhận').replace(/thả tim|💗|❤️|&/gi,'').trim()||'Nhận')}</button>${popReacts()}</div>`;
+    box.querySelector('.pd-btn').onclick=closePop;wirePop();if(autoSfx)sfx(k.type);
   }
   mp.appendChild(box);mp.classList.add('on');
 }
 
 /* ---------- GEMINI API TỐI ƯU TỐC ĐỘ ---------- */
 const SCHEMA={type:'OBJECT',properties:{
-  feeling:{type:'STRING'},messages:{type:'ARRAY',items:{type:'STRING'}},voice:{type:'STRING'},
-  image_prompt:{type:'STRING'},image_caption:{type:'STRING'},mood:{type:'STRING',enum:MOODS},
+  feeling:{type:'STRING'},messages:{type:'ARRAY',items:{type:'STRING'}},voice:{type:'STRING',description:'Lời nói của anh trong tin nhắn thoại: tiếng Việt, văn nói tự nhiên, 1-3 câu. TUYỆT ĐỐI không phải link, URL hay tên file.'},
+  image_prompt:{type:'STRING'},image_desc:{type:'STRING',description:'Mô tả ảnh bằng tiếng Việt cho em đọc: chụp cái gì, màu chủ đạo, góc chụp, ánh sáng, biểu cảm/tư thế. 1-2 câu.'},image_caption:{type:'STRING'},mood:{type:'STRING',enum:MOODS},
   react:{type:'STRING',enum:REACTS},sticker:{type:'STRING'},new_memories:{type:'ARRAY',items:{type:'STRING'}},
   user_nickname:{type:'STRING'},should_send:{type:'BOOLEAN'},
-  new_story:{type:'OBJECT',properties:{cap:{type:'STRING'},image_prompt:{type:'STRING'}}},
-  new_post:{type:'OBJECT',properties:{cap:{type:'STRING'},image_prompt:{type:'STRING'},loc:{type:'STRING'}}},
+  new_story:{type:'OBJECT',properties:{cap:{type:'STRING'},image_prompt:{type:'STRING'},desc:{type:'STRING'}}},
+  new_post:{type:'OBJECT',properties:{cap:{type:'STRING'},image_prompt:{type:'STRING'},desc:{type:'STRING'},loc:{type:'STRING'}}},
   react_user_post:{type:'OBJECT',properties:{post_id:{type:'STRING'},comment:{type:'STRING'}}},
-  card:{type:'OBJECT',properties:{type:{type:'STRING',enum:['food','transfer','music','snap']},item:{type:'STRING'},amount:{type:'INTEGER'},note:{type:'STRING'},artist:{type:'STRING'}}}
+  card:{type:'OBJECT',properties:{desc:{type:'STRING'},type:{type:'STRING',enum:['food','transfer','music','snap']},item:{type:'STRING'},amount:{type:'INTEGER'},note:{type:'STRING'},artist:{type:'STRING'}}}
 },required:['messages','mood']};
-const DIARY_SCHEMA={type:'OBJECT',properties:{summary:{type:'STRING'},keywords:{type:'ARRAY',items:{type:'STRING'}},shared:{type:'ARRAY',items:{type:'STRING'}},himOnly:{type:'ARRAY',items:{type:'STRING'}}},required:['summary','keywords','shared']};
+const DIARY_SCHEMA={type:'OBJECT',properties:{summary:{type:'STRING'},keywords:{type:'ARRAY',items:{type:'STRING'}},shared:{type:'ARRAY',items:{type:'STRING'}},himOnly:{type:'ARRAY',items:{type:'STRING'}},memories:{type:'ARRAY',items:{type:'STRING'}}},required:['summary','keywords','shared']};
 
 const LV_STYLE=[
   'Cấp 0 (Mới nhắn IG): Vừa gặp ở tiệc độc thân Gia Huy, em từ chối cho số/IG. Hắn moi IG từ Mai Anh/Huy, gửi Follow Request và nhắn DM trước. Em CHƯA duyệt follow. Hơi cay cú + mặt dày giữ giá trai Hà Nội, trêu duyên để gỡ gạc. Cấm gọi bé/xinh yêu/yêu ơi, cấm sến.',
@@ -1252,7 +1271,14 @@ function todayKey(ts){const d=new Date(ts||Date.now()),p=n=>String(n).padStart(2
 function fmtHMS(ts){return new Date(ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function ensureDiaryDay(dk){dk=dk||todayKey();if(!S.diary[dk])S.diary[dk]={dateLabel:new Date(dk+'T12:00:00').toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),weather:S.env.weather,summary:'',keywords:[],shared:[],himOnly:[],meOnly:[],timeline:[]};return S.diary[dk];}
 function buildDayTimeline(dk){return S.msgs.filter(m=>!m.deleted&&todayKey(m.ts)===dk&&m.from!=='s').map(m=>({ts:fmtHMS(m.ts),tag:m.rp?'RP':'DM',who:m.from==='u'?'Em':'Đức Anh',text:(m.text||m.voice||preview(m)).slice(0,220)}));}
-function diaryPromptBlock(){return Object.keys(S.diary||{}).sort().slice(-6).map(k=>`[${S.diary[k].dateLabel}] ${S.diary[k].summary||''}`).join('\n')||'(chưa có)';}
+function diaryPromptBlock(){
+  const ks=Object.keys(S.diary||{}).sort();if(!ks.length)return '(chưa có)';
+  const recent=ks.slice(-14),older=ks.slice(-45,-14);
+  const o=older.map(k=>`[${S.diary[k].dateLabel}] ${(S.diary[k].summary||'').slice(0,260)}`);
+  const r=recent.map(k=>{const d=S.diary[k];return `[${d.dateLabel}] ${d.summary||''}${(d.shared||[]).length?' | Chung: '+d.shared.join('; '):''}${(d.himOnly||[]).length?' | Riêng anh: '+d.himOnly.join('; '):''}`;});
+  return o.concat(r).join('\n');
+}
+function addMems(list){let n=0;(list||[]).forEach(t=>{t=String(t||'').trim().slice(0,200);if(t&&!S.mem.some(x=>x.text.toLowerCase()===t.toLowerCase())){S.mem.push({id:uid(),text:t,ts:Date.now()});n++;}});return n;}
 function buildNarrativeAnchor(now){const real=S.msgs.filter(m=>!m.deleted&&(m.from==='u'||m.from==='a')),last=real[real.length-1];return `Lúc này: ${now.toLocaleString('vi-VN')}. Tin gần nhất: ${last?preview(last):'(trống)'}.`;}
 function allCustomStickers(){const l=[];(S.stickerPacks||[]).forEach(p=>(p.items||[]).forEach(it=>l.push({id:it.id,mediaId:it.mediaId,tag:it.tag||''})));return l;}
 
@@ -1275,15 +1301,15 @@ function sysPrompt(cid){
 - Quyền xem IG em: ${igOk?'ĐÃ FOLLOW NHAU, xem được bài em:\n'+uPosts:uPosts}
 - Đã biết về em: Tên ${S.userName}, cao ~1m65, xinh như búp bê, dáng nóng bỏng, gu mềm mại. Các thứ khác CHƯA BIẾT nếu chưa có trong Sổ Trí Nhớ.
 - ${buildNarrativeAnchor(now)} · ${st.label} · ${S.daily.workMood}
-- Nếu gửi ảnh cho em: điền "image_prompt" mô tả ảnh bằng tiếng Anh + "image_caption" tiếng Việt (KHÔNG gửi icon suông).
+- Nếu gửi ảnh cho em: điền "image_prompt" mô tả ảnh bằng tiếng Anh + "image_caption" tiếng Việt (KHÔNG gửi icon suông) + "image_desc" tiếng Việt mô tả rõ ảnh để em hiểu: chụp gì, màu chủ đạo, góc chụp, ánh sáng, tư thế. Đăng story/bài cũng điền "desc" tương tự.
 - Cảm xúc & emoticon: TRƯỚC khi viết, điền trường "feeling" (1 câu ngắn): đọc kỹ diễn biến câu chuyện vừa rồi để xác định cảm xúc THẬT của anh lúc này (vui, trêu, giận, dỗi, ngại, lo, nhớ, mệt…) rồi viết đúng cảm xúc đó. Tin nghiêm túc/giận/buồn/ngại/tình cảm thì KHÔNG dùng "=))". Chỉ dùng "=))" khi thật sự đang cười hoặc trêu, tối đa 1 trong 4 tin gần nhất; phần lớn tin kết thúc bằng chữ, không emoticon.
-- Nhật ký: ${diaryPromptBlock()} | Nhớ: ${S.mem.slice(-30).map(m=>m.text).join('; ')}
+- Nhật ký: ${diaryPromptBlock()} | Mốc quan hệ: ${(S.milestones||[]).slice(-20).map(x=>x.text).join('; ')||'(chưa có)'} | Nhớ về em (TUYỆT ĐỐI không quên, không mâu thuẫn): ${S.mem.slice(-150).map(m=>m.text).join('; ')}
 ${fewShot}
 Trả JSON đúng schema.`;
 }
 
 async function buildContents(note,cid){
-  cid=cid||S.activeCid;const h=chatMsgs(cid).filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).slice(-20);
+  cid=cid||S.activeCid;const h=chatMsgs(cid).filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).slice(-32);
   const out=[];let grp=null;
   const flush=()=>{if(!grp)return;out.push(grp.role==='user'?{role:'user',parts:[{text:grp.t.join('\n')}].concat(grp.x)}:{role:'model',parts:[{text:JSON.stringify({messages:grp.t})}]});grp=null;};
   for(let i=0;i<h.length;i++){
@@ -1300,6 +1326,7 @@ async function buildContents(note,cid){
   if(out.length&&out[0].role==='model')out.unshift({role:'user',parts:[{text:'(bắt đầu)'}]});
   const ex=[...chatEvents(cid).map(e=>'[Sự kiện: '+e+']')];if(note)ex.push('[HỆ THỐNG] '+note);
   if(ex.length){const l=out[out.length-1];if(l&&l.role==='user')l.parts[0].text+='\n'+ex.join('\n');else out.push({role:'user',parts:[{text:ex.join('\n')}]});}
+  if(out.length&&out[out.length-1].role==='model')out.push({role:'user',parts:[{text:'[HỆ THỐNG] Hãy nhắn tiếp / trả lời lại tự nhiên.'}]});
   if(!out.length)out.push({role:'user',parts:[{text:'(bắt đầu)'}]});
   return out;
 }
@@ -1389,7 +1416,7 @@ function thinkConfigs(model,th){
 function typingNote(t){const e=document.querySelector('#typing em');if(e)e.textContent=t||'Đang nhập…';}
 async function gem(contents,system,customSchema,opts){
   const isRP=!!(opts&&opts.isRP),primary=(isRP&&S.rpModel&&S.rpModel.trim())?S.rpModel.trim():(S.model||'gemini-3.6-flash');
-  const fb=(S.fbModel||'').trim(),chain=[primary];if(fb&&fb!==primary)chain.push(fb);
+  const fb=(S.fbModel||'').trim(),chain=[primary];if(fb&&fb!==primary&&!(opts&&opts.slow))chain.push(fb);
   const th=S.think||'minimal',sys=[{category:'HARM_CATEGORY_HARASSMENT'},{category:'HARM_CATEGORY_HATE_SPEECH'},{category:'HARM_CATEGORY_SEXUALLY_EXPLICIT'},{category:'HARM_CATEGORY_DANGEROUS_CONTENT'}].map(x=>({category:x.category,threshold:'BLOCK_ONLY_HIGH'}));
   let lastE=null;
   for(let mi=0;mi<chain.length;mi++){
@@ -1399,7 +1426,7 @@ async function gem(contents,system,customSchema,opts){
       if(!/gemini-3/i.test(model)){gc.temperature=isRP?1.05:1.0;gc.topP=0.95;}
       if(tc)gc.thinkingConfig=tc;
       try{
-        const j=await callApi(model,{systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:sys},{timeout:mi===0?Math.max(8,+S.slowSec||25)*1000:35000});
+        const j=await callApi(model,{systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:sys},{timeout:(opts&&opts.slow)?90000:(mi===0?Math.max(8,+S.slowSec||25)*1000:35000)});
         const txt=(j?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
         if(!txt){const fr=j?.candidates?.[0]?.finishReason;const er=new Error(fr&&fr!=='STOP'?'Gemini chặn/cắt tin ('+fr+')':'Gemini trả rỗng');er.kind='empty';throw er;}
         THINK_MEMO[model]=ti;if(LAST)LAST.fb=mi>0;typingNote();
@@ -1436,16 +1463,16 @@ async function runTurn(note,pro,cid){
     if(r.react){const lu=[...S.msgs].reverse().find(m=>m.from==='u'&&!m.deleted);if(lu){lu.rx=lu.rx||{};lu.rx.him=r.react;if(show)refreshRow(lu);}}
     (r.new_memories||[]).forEach(t=>{t=String(t||'').trim();if(t&&!S.mem.some(x=>x.text.toLowerCase()===t.toLowerCase())){S.mem.push({id:uid(),text:t,ts:Date.now()});toast('🧠 Ghi nhớ: '+t);}});
     if(r.user_nickname&&level()>=2)S.myNickByHim=String(r.user_nickname).slice(0,30);
-    if(r.new_story&&r.new_story.cap){{const ns={id:'st_'+uid(),author:'duong',handle:'ducanh.hoang',ts:Date.now(),imgUrl:artCard(r.new_story.image_prompt||r.new_story.cap,'duong'),cap:r.new_story.cap,seen:false};S.stories.unshift(ns);upgradeImg(ns,r.new_story.image_prompt||r.new_story.cap,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📸 Đức Anh vừa đăng Story!');}
-    if(r.new_post&&r.new_post.cap){{const np={id:'p_'+uid(),author:'duong',handle:'ducanh.hoang',loc:r.new_post.loc||'Hà Nội',ts:Date.now(),imgPrompt:r.new_post.image_prompt||r.new_post.cap,imgUrl:artCard(r.new_post.image_prompt||r.new_post.cap,'duong'),cap:r.new_post.cap,likes:128,liked:false,saved:false,cmts:[]};S.posts.unshift(np);upgradeImg(np,np.imgPrompt,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📷 Đức Anh vừa đăng ảnh mới!');}
+    if(r.new_story&&r.new_story.cap){{const ns={id:'st_'+uid(),author:'duong',handle:'ducanh.hoang',ts:Date.now(),imgUrl:artCard(r.new_story.image_prompt||r.new_story.cap,'duong'),cap:r.new_story.cap,imgDesc:r.new_story.desc||'',seen:false};S.stories.unshift(ns);upgradeImg(ns,r.new_story.image_prompt||r.new_story.cap,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📸 Đức Anh vừa đăng Story!');}
+    if(r.new_post&&r.new_post.cap){{const np={id:'p_'+uid(),author:'duong',handle:'ducanh.hoang',loc:r.new_post.loc||'Hà Nội',ts:Date.now(),imgPrompt:r.new_post.image_prompt||r.new_post.cap,imgUrl:artCard(r.new_post.image_prompt||r.new_post.cap,'duong'),cap:r.new_post.cap,imgDesc:r.new_post.desc||'',likes:128,liked:false,saved:false,cmts:[]};S.posts.unshift(np);upgradeImg(np,np.imgPrompt,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📷 Đức Anh vừa đăng ảnh mới!');}
     if(r.react_user_post&&r.react_user_post.post_id&&(S.followState==='accepted'||!S.userPrivate)){const up=S.posts.find(x=>x.id===r.react_user_post.post_id);if(up){up.likes++;if(r.react_user_post.comment)up.cmts.push({u:'ducanh.hoang',t:r.react_user_post.comment});S.acts.unshift({id:uid(),type:'like',ts:Date.now(),text:'ducanh.hoang đã bình luận: "'+(r.react_user_post.comment||'❤️')+'"'});}}
   }
   if(isD&&!isRP){let used=S.msgs.filter(m=>m.from==='a'&&m.text).slice(-3).some(m=>/=\)+/.test(m.text));r.messages=(r.messages||[]).map(x=>{if(/=\)+/.test(x)){if(used)return x.replace(/\s*=\)+/g,'').trim()||x;used=true;}return x;});}
   const pm=Object.assign({},isRP?{rp:true}:{},pro?{pro:true}:{});
   for(const msg of (r.messages||[])){addMsg('a',msg,pm,cid);if(show)ping();await sleep(220);}
-  if(isD&&r.voice&&S.aiVoice){addMsg('a','',Object.assign({voice:r.voice},pm),cid);if(show)ping();}
-  if(isD&&r.image_prompt&&S.aiImages&&!isRP){const cd={type:'snap',imgUrl:artCard(r.image_prompt,'duong'),note:r.image_caption||'Gửi em'};const cm=addMsg('a','',Object.assign({card:cd},pm),cid);if(show&&S.popups)openCardPopup(cm,true);upgradeImg(cd,r.image_prompt,'duong',()=>{if(curView==='chatView')renderAll();});}
-  if(isD&&r.card){const c=r.card;if(c.type==='snap'&&!c.imgUrl)c.imgUrl=artCard(c.note||'candid shot in Hanoi','duong');const cm=addMsg('a','',Object.assign({card:c},pm),cid);if(show&&S.popups)openCardPopup(cm,true);if(c.type==='snap')upgradeImg(c,c.note,'duong',()=>{if(curView==='chatView')renderAll();});}
+  if(isD&&okVoice(r.voice)&&S.aiVoice){addMsg('a','',Object.assign({voice:r.voice},pm),cid);if(show)ping();}
+  if(isD&&r.image_prompt&&S.aiImages&&!isRP){const cd={type:'snap',imgUrl:artCard(r.image_prompt,'duong'),note:r.image_caption||'Gửi em',desc:r.image_desc||'',prompt:r.image_prompt};const cm=addMsg('a','',Object.assign({card:cd},pm),cid);if(show&&S.popups)openCardPopup(cm,true);upgradeImg(cd,r.image_prompt,'duong',()=>{if(curView==='chatView')renderAll();});}
+  if(isD&&r.card){const c=r.card;if(c.type==='snap'&&!c.imgUrl)c.imgUrl=artCard(c.note||'candid shot in Hanoi','duong');if(c.type==='snap'&&!c.desc)c.desc=r.image_desc||'';const cm=addMsg('a','',Object.assign({card:c},pm),cid);if(show&&S.popups)openCardPopup(cm,true);if(c.type==='snap')upgradeImg(c,c.note,'duong',()=>{if(curView==='chatView')renderAll();});}
   if(isD){S.diaryCounter=(S.diaryCounter||0)+1;if(S.autoDiary&&S.diaryCounter>=16)setTimeout(()=>syncDiaryNow(true),2000);}
   save();updateChatHeader();updateBadges();
 }
@@ -1482,8 +1509,12 @@ $('#actPin').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg){S.pinned[
 $('#pinClr').onclick=e=>{e.stopPropagation();delete S.pinned[S.activeCid];save();renderPinBar();};
 $('#actCopy').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg?.text)navigator.clipboard?.writeText(actMsg.text);toast('Đã chép');};
 $('#actDel').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg){actMsg.deleted=true;refreshRow(actMsg);save();}};
-$('#actHardDel').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg&&confirm('Xóa vĩnh viễn?')){const a=chatMsgs(),i=a.findIndex(x=>x.id===actMsg.id);if(i>=0){const ts=a[i].ts;a.splice(i,1);pruneDiaryFromTs(ts);save();renderAll();}}};
-$('#actReroll').onclick=()=>{$('#mAct').classList.remove('on');if(!actMsg)return;const a=chatMsgs(),i=a.findIndex(x=>x.id===actMsg.id);if(i>=0){a.splice(i,1);save();renderAll();queueTurn(undefined,false,S.activeCid);}};
+$('#actHardDel').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg&&confirm('Xóa vĩnh viễn đúng 1 tin này: "'+preview(actMsg).slice(0,40)+'"?')){const a=chatMsgs(),i=a.findIndex(x=>x.id===actMsg.id);if(i>=0){const ts=a[i].ts;a.splice(i,1);pruneDiaryFromTs(ts);save();renderAll();}}};
+$('#actReroll').onclick=()=>{$('#mAct').classList.remove('on');if(!actMsg)return;if(running){toast('Đợi ảnh rep xong đã nha');return;}const a=chatMsgs(),i=a.findIndex(x=>x.id===actMsg.id);if(i<0)return;
+  let st=i,en=i;
+  if(actMsg.from==='a'){while(st>0&&a[st-1].from==='a')st--;while(en<a.length-1&&a[en+1].from==='a')en++;a.splice(st,en-st+1);}
+  else{st=i+1;en=i;while(en<a.length-1&&a[en+1].from==='a')en++;if(en>=st)a.splice(st,en-st+1);}
+  save();renderAll();queueTurn(undefined,false,S.activeCid);};
 $('#actEdit').onclick=()=>{$('#mAct').classList.remove('on');if(actMsg){$('#editInp').value=actMsg.text;$('#mEdit').classList.add('on');}};
 $('#editSave').onclick=()=>{if(actMsg){actMsg.text=$('#editInp').value.trim();actMsg.edited=true;refreshRow(actMsg);save();}$('#mEdit').classList.remove('on');};
 $('#actSelect').onclick=()=>{$('#mAct').classList.remove('on');selMode=true;picked.clear();if(actMsg)picked.add(actMsg.id);$('#selBar').classList.add('on');document.body.classList.add('sel-mode');$('#selCnt').textContent='Đã chọn '+picked.size;};
@@ -1492,15 +1523,39 @@ $('#selCancelBtn').onclick=()=>{selMode=false;picked.clear();$('#selBar').classL
 $('#selDelBtn').onclick=()=>{if(!picked.size||!confirm('Xóa '+picked.size+' tin?'))return;const a=chatMsgs(),ts=Math.min(...a.filter(x=>picked.has(x.id)).map(x=>x.ts||Date.now())),k=a.filter(x=>!picked.has(x.id));a.length=0;k.forEach(x=>a.push(x));pruneDiaryFromTs(ts);$('#selCancelBtn').click();save();renderAll();};
 
 /* ---------- DIARY & PROFILE HELPERS ---------- */
-function pruneDiaryFromTs(ts){if(S.activeCid!=='duong')return;const dk=todayKey(ts);Object.keys(S.diary).forEach(k=>{if(k>dk)delete S.diary[k];else if(k===dk){const pm=S.diary[k].meOnly||[];S.diary[k]={dateLabel:ensureDiaryDay(k).dateLabel,weather:S.env.weather,summary:'',keywords:[],shared:[],himOnly:[],meOnly:pm,timeline:buildDayTimeline(k)};}});S.diaryCounter=0;}
+function pruneDiaryFromTs(ts){const dk=todayKey(ts);if(S.diary[dk])S.diary[dk].timeline=buildDayTimeline(dk);}
 function syncDiaryTimelineAfterDelete(ts){const dk=todayKey(ts);if(S.diary[dk])S.diary[dk].timeline=buildDayTimeline(dk);}
-async function syncDiaryNow(silent){
-  if(!hasKey())return;const dk=todayKey(),cur=ensureDiaryDay(dk);cur.timeline=buildDayTimeline(dk);
-  const rec=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted&&todayKey(m.ts)===dk).slice(-32);if(rec.length<2){if(!silent)toast('Nhắn thêm vài câu nha');return;}
-  const log=rec.map(m=>fmtHMS(m.ts)+' '+(m.from==='u'?'Em: ':'Đức Anh: ')+(m.text||m.voice||preview(m))).join('\n');
-  const prevNote=cur.summary?`Tóm tắt phần trước trong ngày (GỘP NỐI TIẾP): ${cur.summary}\n`:'';
-  try{const res=await gem([{role:'user',parts:[{text:`Cập nhật Nhật ký ${cur.dateLabel}.\n${prevNote}Mới:\n${log}`}]}],'Thư ký Nhật ký. Trả JSON.',DIARY_SCHEMA);if(res){cur.summary=res.summary||cur.summary;cur.keywords=res.keywords||cur.keywords;cur.shared=res.shared||cur.shared;cur.himOnly=res.himOnly||cur.himOnly;S.diaryCounter=0;save();if($('#mMem').classList.contains('on'))renderDiary();if(!silent)toast('Đã cập nhật Nhật ký');}}catch(e){}
+async function syncDiaryDay(dk,silent){
+  const cur=ensureDiaryDay(dk);cur.timeline=buildDayTimeline(dk);
+  const all=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted&&todayKey(m.ts)===dk&&m.ts>(cur.syncedTs||0));
+  if(!all.length)return false;
+  for(let i=0;i<all.length;i+=40){
+    const chunk=all.slice(i,i+40);
+    const log=chunk.map(m=>fmtHMS(m.ts)+' '+(m.from==='u'?'Em: ':'Đức Anh: ')+(m.text||m.voice||preview(m))).join('\n');
+    const prev=cur.summary?`NHẬT KÝ ĐÃ CÓ của ngày này (GIỮ NGUYÊN mọi chi tiết cũ, chỉ bổ sung phần mới, tuyệt đối không lược bớt): ${cur.summary}\n`:'';
+    const ask=`Cập nhật Nhật ký ${cur.dateLabel}.\n${prev}TIN MỚI cần ghi thêm:\n${log}\n\nYÊU CẦU: summary phải CHI TIẾT, theo trình tự thời gian: ai nói/làm gì, cảm xúc thật của từng người, lời hứa/kế hoạch/hẹn hò, chuyện đùa riêng, cách xưng hô, tên gọi, địa điểm, đồ ăn thức uống, những gì em kể về bản thân. shared = chuyện chung hai người đều biết. himOnly = suy nghĩ/ý định riêng của anh mà em chưa biết. memories = các sự thật bền vững về em hoặc về hai người (mỗi mục 1 câu ngắn, cụ thể). keywords = từ khóa.`;
+    const res=await gem([{role:'user',parts:[{text:ask}]}],'Thư ký Nhật ký tỉ mỉ cho một cặp đôi. Ghi đầy đủ, không bỏ sót chi tiết. Trả JSON.',DIARY_SCHEMA,{slow:true});
+    if(!res||!res.summary)throw new Error('Nhật ký trả rỗng');
+    const old=cur.summary||'';cur.summary=(old&&res.summary.length<old.length*0.7)?(old+'\n'+res.summary):res.summary;
+    const un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+    cur.keywords=un(cur.keywords,res.keywords);cur.shared=un(cur.shared,res.shared);cur.himOnly=un(cur.himOnly,res.himOnly);
+    addMems(res.memories);cur.syncedTs=chunk[chunk.length-1].ts;S.diaryCounter=0;save();
+  }
+  if($('#mMem').classList.contains('on'))renderDiary();
+  return true;
 }
+let syncingDiary=false;
+async function syncAllDays(silent){
+  if(syncingDiary||!hasKey())return;syncingDiary=true;let n=0;
+  try{
+    const days=[...new Set(S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).map(m=>todayKey(m.ts)))].sort();
+    const todo=days.filter(dk=>{const c=S.diary[dk];return S.msgs.some(m=>(m.from==='u'||m.from==='a')&&!m.deleted&&todayKey(m.ts)===dk&&m.ts>((c&&c.syncedTs)||0));});
+    for(const dk of todo.slice(silent?-6:-60)){if(await syncDiaryDay(dk,silent))n++;}
+    if(!silent)toast(n?('Đã cập nhật Nhật ký '+n+' ngày'):'Nhật ký đã đầy đủ');
+  }catch(e){if(!silent)toast('Nhật ký lỗi: '+String(e.message).slice(0,70));}
+  finally{syncingDiary=false;}
+}
+async function syncDiaryNow(silent){return syncAllDays(silent);}
 function renderDiary(){
   const box=$('#diaryList');box.innerHTML='';
   Object.keys(S.diary||{}).sort().reverse().forEach(k=>{const d=S.diary[k],card=document.createElement('div');card.className='diary-day';card.innerHTML=`<div class="diary-head"><b>${esc(d.dateLabel)}</b><small>${k}</small></div><div>${esc(d.summary||'Chưa tóm tắt')}</div>${(d.shared||[]).length?'<div style="font-size:12.5px;margin-top:6px"><b>Chung:</b><br>• '+d.shared.map(esc).join('<br>• ')+'</div>':''}${(d.timeline||[]).length?'<div class="tl-list">'+d.timeline.slice(-10).map(x=>'<div><b>'+esc(x.ts)+'</b> '+esc(x.who)+': '+esc(x.text)+'</div>').join('')+'</div>':''}`;box.appendChild(card);});
@@ -1653,6 +1708,7 @@ $('#bgClear').onclick=()=>{delete S.chatBgs[S.activeCid];if($('#bgAll').checked)
 $('#bgDim').oninput=()=>{const v=+$('#bgDim').value/100;$('#bgDimV').textContent=$('#bgDim').value;const k=S.chatBgs[S.activeCid]?S.activeCid:(S.chatBgs.all?'all':null);if(k){S.chatBgs[k].dim=v;applyChatBg();}};
 $('#bgDim').onchange=save;
 
+$('#memAdd').onclick=()=>{const v=$('#memNew').value.trim();if(!v)return;addMems([v]);$('#memNew').value='';save();showMemTab('Mem');};
 /* ---------- GHI CHÚ, THÊM LIÊN HỆ ---------- */
 $('#nrSend').onclick=()=>{const c=getContact(noteCid),tx=$('#nrInp').value.trim();if(!c||!tx)return;$('#mNoteRep').classList.remove('on');S.activeCid=c.id;c.unread=0;goView('chatView');sendUser({text:tx,storyReply:{kind:'note',cap:c.note||'Online',who:c.name}});};
 $('#nrOpen').onclick=()=>{const c=getContact(noteCid);if(!c)return;$('#mNoteRep').classList.remove('on');S.activeCid=c.id;c.unread=0;goView('chatView');};
@@ -1690,7 +1746,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){S.lastVisi
   try{await load();}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   applyLook();goView('vFeed');checkUnlocks();updateDoneBtn();
-  if(!hasKey())openSettings();else{startIntro();setTimeout(proactiveCheck,4000);}
+  if(!hasKey())openSettings();else{startIntro();setTimeout(proactiveCheck,4000);setTimeout(()=>{if(S.autoDiary)syncAllDays(true);},7000);}
   S.lastVisit=Date.now();
 })();
 })();
