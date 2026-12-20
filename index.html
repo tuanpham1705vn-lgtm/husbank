@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -301,6 +300,11 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%) translateY(-16px);background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 15px;border-radius:18px;font-size:13px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.keyrow{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:12.5px;flex-wrap:wrap}.keyrow code{background:var(--surface2);padding:2px 6px;border-radius:6px}.keyrow .btn{padding:4px 9px;font-size:12px}
+.kst{flex:1;min-width:110px}.kst.ok{color:#1c9d4a}.kst.wait{color:#d98a00}.kst.bad{color:#ed4956}
+.bg-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.bg-sw{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);padding:0}.bg-sw.on{border-color:var(--accent)}
+#msgs.has-bg .day,#msgs.has-bg .sysnotice,#msgs.has-bg .scene{background:rgba(0,0,0,.35);color:#fff;border-radius:12px;padding:3px 10px;display:table;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body class="mode-light" data-theme="default">
@@ -375,6 +379,7 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
       </div>
       <button class="tbtn" id="bCallSim"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
       <button class="tbtn" id="bMem"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
+      <button class="tbtn" id="bChatBg" title="Đổi nền chat"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
       <button class="tbtn" id="bChatInfo"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
     </div>
 
@@ -439,12 +444,22 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 <div class="modal" id="mSet"><div class="sheet">
   <h3>Cài đặt Instagram &amp; AI <button data-close="mSet">✕</button></h3>
   <div id="welcome" style="display:none;background:var(--surface2);padding:10px 12px;border-radius:12px;font-size:13.5px;margin-bottom:8px">Dán Gemini API key rồi bấm <b>Lưu</b> để bắt đầu nha.</div>
-  <label>Gemini API key</label><input type="password" id="fKey" placeholder="AIza…">
-  <label>Model Nhắn tin (nhanh nhất: gemini-2.5-flash-lite)</label><input type="text" id="fModel" placeholder="gemini-2.5-flash-lite">
-  <label>Model riêng cho RP Gặp mặt (tùy chọn)</label><input type="text" id="fRpModel" placeholder="VD: gemini-2.5-flash (để trống = dùng chung)">
-  <label>Mức suy nghĩ (Model 3.x / Flash — chọn Tắt để rep siêu nhanh)</label>
-  <select id="fThink"><option value="minimal">Tối giản / Tắt suy nghĩ (nhanh nhất)</option><option value="low">Thấp</option><option value="medium">Vừa</option></select>
-  <div class="rowb"><button class="btn ghost" id="bTest">Thử kết nối</button><span id="testRes" style="font-size:12.5px;color:var(--sub);align-self:center"></span></div>
+  <label>Danh sách API key — hết quota tự đổi key kế tiếp (lưu cố định trên máy, “Làm lại” không xóa)</label>
+  <div id="keyList"></div>
+  <textarea id="fKeyAdd" placeholder="Dán 1 hoặc nhiều key (mỗi dòng 1 key, bắt đầu AIza…)" style="min-height:56px;margin-top:6px"></textarea>
+  <div class="rowb" style="margin-top:6px"><button class="btn" id="bKeyAdd">＋ Thêm key</button><button class="btn ghost" id="bTest">Thử tất cả</button><button class="btn ghost" id="bKeyRevive">Bỏ trạng thái nghỉ</button></div>
+  <div class="rowb" style="margin-top:6px"><button class="btn ghost" id="bKeyExp">Xuất key</button><button class="btn ghost" id="bKeyImp">Nhập key</button><input type="file" id="fKeyImp" accept=".txt,.json,text/plain" hidden></div>
+  <div id="testRes" style="font-size:12.5px;color:var(--sub);margin-top:6px"></div>
+  <small>Mẹo: mỗi key nên tạo từ 1 dự án Google AI Studio khác nhau thì mới có quota riêng.</small>
+  <label>Model nhắn tin (nhanh nhất: gemini-2.5-flash-lite)</label><input type="text" id="fModel" placeholder="gemini-2.5-flash-lite">
+  <label>Model riêng cho RP Gặp mặt (tùy chọn)</label><input type="text" id="fRpModel" placeholder="để trống = dùng chung">
+  <label>Model dự phòng khi model chính chậm/hết quota</label><input type="text" id="fFbModel" placeholder="gemini-2.5-flash-lite">
+  <label>Chờ model chính tối đa (giây) rồi đổi sang model dự phòng</label><input type="text" id="fSlow" inputmode="numeric" placeholder="25">
+  <label>Mức suy nghĩ (chọn Tối giản để rep nhanh)</label>
+  <select id="fThink"><option value="minimal">Tối giản (nhanh nhất)</option><option value="low">Thấp</option><option value="medium">Vừa</option></select>
+  <label>Model vẽ ảnh Gemini (tùy chọn, để trống = chỉ dùng thẻ minh họa)</label><input type="text" id="fImgModel" list="imgModels" placeholder="VD: gemini-2.5-flash-image">
+  <datalist id="imgModels"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"><option value="gemini-3.1-flash-lite-image"></datalist>
+  <small>Key free thường không được vẽ ảnh; lỗi thì app tự dùng thẻ minh họa.</small>
   <label>Giao diện Sáng / Tối</label>
   <div class="rowb" style="margin-top:4px"><button class="btn ghost" id="dmLight" style="flex:1">☀️ Sáng</button><button class="btn ghost" id="dmDark" style="flex:1">🌙 Tối</button></div>
   <label>Đổi Ảnh đại diện</label>
@@ -454,12 +469,13 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
   <label><input type="checkbox" id="fReal"> Chế độ đời thực (chờ xem tin 2–4s)</label>
   <label><input type="checkbox" id="fManual"> Gom tin (bấm ✓ mới gửi cho anh rep)</label>
   <label><input type="checkbox" id="fPop"> Pop-up thẻ tương tác</label>
-  <label><input type="checkbox" id="fAiImg"> Cho phép sinh ảnh 2.5D gửi DM &amp; Feed</label>
+  <label><input type="checkbox" id="fAiImg"> Cho phép Đức Anh gửi ảnh / đăng bài (thẻ minh họa hoặc Gemini vẽ)</label>
   <label><input type="checkbox" id="fAiVoice"> Cho phép tin nhắn thoại (voice)</label>
   <label><input type="checkbox" id="fAiCall"> Cho phép cuộc gọi</label>
   <label><input type="checkbox" id="fAiSticker"> Cho phép sticker</label>
   <label><input type="checkbox" id="fAutoDiary"> Tự cập nhật Nhật ký (16 tin/lần)</label>
   <label><input type="checkbox" id="fSleepSched"> Ép giờ ngủ đêm (23:30–06:30)</label>
+  <label><input type="checkbox" id="fProactive"> Đức Anh tự nhắn khi em vắng lâu (tối đa 1 lần / 3 tiếng)</label>
   <label><input type="checkbox" id="fHimRecall"> Cho phép thu hồi tin nhầm</label>
   <label>Ép cấp quan hệ</label>
   <select id="fLv"><option value="-1">Tự động (Slow-burn)</option><option value="0">Cấp 0 – Mới nhắn (Chưa follow)</option><option value="1">Cấp 1 – Làm quen</option><option value="2">Cấp 2 – Hay nói chuyện</option><option value="3">Cấp 3 – Hơi thích</option><option value="4">Cấp 4 – Sát nút yêu</option><option value="5">Cấp 5 – Người yêu</option></select>
@@ -469,6 +485,12 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 <div class="modal" id="mChatInfo"><div class="sheet">
   <h3>Chi tiết đoạn chat <button data-close="mChatInfo">✕</button></h3>
   <label>Chủ đề đoạn chat (Instagram Theme)</label><div class="themes-grid" id="themeGrid"></div>
+  <div id="bgSection"><label>Nền đoạn chat</label>
+  <div class="bg-presets" id="bgPresets"></div>
+  <div class="rowb" style="margin-top:6px"><button class="btn ghost" id="bgPick" style="flex:1">🖼️ Chọn ảnh từ máy</button><button class="btn ghost" id="bgClear" style="flex:1">✕ Bỏ nền</button></div>
+  <input type="file" id="fBg" accept="image/*" hidden>
+  <label>Độ tối nền: <span id="bgDimV">12</span>%</label><input type="range" id="bgDim" min="0" max="60" value="12" style="width:100%">
+  <label><input type="checkbox" id="bgAll"> Dùng nền này cho tất cả đoạn chat</label></div>
   <label>Biệt danh &amp; Trang cá nhân</label><div class="rowb" style="margin-top:4px"><button class="btn ghost" id="btnOpenNick" style="flex:1">🏷️ Biệt danh</button><button class="btn ghost" id="btnViewHimProf" style="flex:1">👤 Xem IG</button></div>
   <label>Tua thời gian</label><div class="rowb" style="margin-top:4px"><button class="btn ghost" id="btnPlus3h">⏩ Tua +3 tiếng</button><button class="btn ghost" id="btnNextMorning">🌅 Sáng hôm sau</button></div>
 </div></div>
@@ -476,7 +498,7 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 <div class="modal" id="mNewPost"><div class="sheet">
   <h3>Đăng lên Instagram <button data-close="mNewPost">✕</button></h3>
   <div class="mtabs"><button id="npTabPost" class="on">Bài viết</button><button id="npTabStory">Story 24h</button></div>
-  <label>Chọn ảnh từ iPad (nếu bỏ trống hệ thống sẽ tự vẽ ảnh 2.5D theo caption!)</label><input type="file" id="npFile" accept="image/*">
+  <label>Chọn ảnh từ iPad (bỏ trống = dùng thẻ minh họa)</label><input type="file" id="npFile" accept="image/*">
   <label>Caption</label><textarea id="npCap" placeholder="VD: weekend matcha date 🍵✨ hoặc mirror check hôm nay hơi xinh…"></textarea>
   <label>Địa điểm</label><input type="text" id="npLoc" placeholder="Tây Hồ, Hà Nội">
   <div class="rowb"><button class="btn" id="npSubmit" style="width:100%">Chia sẻ ngay</button></div>
@@ -528,13 +550,38 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- IMAGE GEN 2.5D CHO ĐỨC ANH & MIÊN MIÊN ---------- */
-const HD_LOOK='2.5D semi-realistic Korean manhwa illustration, moody contemporary Hanoi aesthetic, handsome 25-year-old Vietnamese man, 1m87 muscular, tousled black hair with subtle dark brown undertones, cocky amused dark brown eyes, silver stud left ear, two tiny moles right neck, fine dragon tattoo left collarbone, silver chain';
-const MM_LOOK='2.5D semi-realistic Korean manhwa illustration, aesthetic soft warm Hanoi lighting, gorgeous 22-year-old Vietnamese young woman, 1m65 slender curvy soft figure, fair rosy skin, porcelain doll face, light violet eyes, long straight jet black hair, cute small beauty mark at center cleavage, feminine pastel chic outfit, masterpiece';
-function buildAiImgUrl(prompt,who,seed){
+/* ---------- ẢNH: thẻ minh họa cục bộ (không cần mạng) + vẽ bằng Gemini tuỳ chọn ---------- */
+const HD_LOOK='2.5D semi-realistic Korean manhwa illustration, moody contemporary Hanoi aesthetic, handsome 25-year-old Vietnamese man, 1m87 muscular, tousled black hair, cocky amused dark brown eyes, silver stud left ear, two tiny moles right neck, fine dragon tattoo left collarbone, silver chain';
+const MM_LOOK='2.5D semi-realistic Korean manhwa illustration, soft warm Hanoi lighting, gorgeous 22-year-old Vietnamese young woman, 1m65 slender figure, fair rosy skin, porcelain doll face, light violet eyes, long straight jet black hair, pastel chic outfit';
+function fullImgPrompt(prompt,who){
   const base=(who==='me')?MM_LOOK:(who==='duong'||!who?HD_LOOK:'2.5D Korean manhwa illustration, modern Hanoi aesthetic');
-  const s=seed||Math.floor(Math.random()*999999);
-  return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(base+', '+String(prompt||'aesthetic moment').slice(0,220))+'?width=768&height=960&model=flux&nologo=true&seed='+s;
+  return base+'. Scene: '+String(prompt||'aesthetic moment').slice(0,260)+'. Vertical 4:5 photo, no text, no watermark.';
+}
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const ART_ICONS=[[/porsche|ferrari|bmw|car|xe |showroom|m4|911|mercedes|audi/i,'🏎️'],[/ducati|motor|moto/i,'🏍️'],[/gym|workout|tank top|muscle/i,'💪'],[/matcha|latte|coffee|cafe|cà phê|trà/i,'🍵'],[/strawberry|cake|dessert|bánh/i,'🍓'],[/whiskey|bar |cocktail|lounge|beer|bia|glass/i,'🥃'],[/billiard|pool table|bi-a/i,'🎱'],[/lake|hồ|sunset|night|city|street/i,'🌃'],[/mirror|selfie|portrait|dress|croptop|skirt|cardigan/i,'🤳'],[/flower|hoa/i,'🌸']];
+function artCard(prompt,who,seed){
+  const p=String(prompt||''),h=hashStr(p+'|'+(who||'')+'|'+(seed||0));
+  const pal=who==='me'?[[330,85,78],[300,70,80],[20,90,80]]:who==='duong'||!who?[[215,55,22],[260,45,28],[175,50,24],[350,45,26]]:[[230,40,30],[20,60,32],[160,40,26]];
+  const c0=pal[h%pal.length],hu=(c0[0]+(h>>3)%40)%360,l1=c0[2],l2=Math.max(8,l1-(who==='me'?14:12));
+  const col=(hh,s,l,a)=>`hsla(${hh},${s}%,${l}%,${a??1})`;
+  let ic='📸';for(const [re,e] of ART_ICONS){if(re.test(p)){ic=e;break;}}
+  let bok='';for(let i=0;i<9;i++){const x=(h>>(i*2))%100,y=(h>>(i*3+1))%100,r=6+((h>>(i+2))%22);bok+=`<circle cx="${x*4}" cy="${y*5}" r="${r}" fill="${col(hu+(i*23)%90,70,who==='me'?92:70,.14+(i%3)*.04)}"/>`;}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col(hu,who==='me'?85:55,l1)}"/><stop offset="1" stop-color="${col(hu+50,who==='me'?80:50,l2)}"/></linearGradient><radialGradient id="v" cx=".5" cy=".42" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs><rect width="400" height="500" fill="url(#g)"/>${bok}<circle cx="200" cy="215" r="92" fill="#fff" fill-opacity=".10"/><circle cx="200" cy="215" r="64" fill="#fff" fill-opacity=".10"/><text x="200" y="245" font-size="86" text-anchor="middle">${ic}</text><rect width="400" height="500" fill="url(#v)"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+let imgWarned=false;
+async function genImage(prompt,who){
+  const model=(S.imgModel||'').trim();if(!model)return '';
+  const j=await callApi(model,{contents:[{role:'user',parts:[{text:fullImgPrompt(prompt,who)}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}},{timeout:60000});
+  const parts=j?.candidates?.[0]?.content?.parts||[];
+  const pi=parts.find(x=>x.inlineData&&x.inlineData.data);
+  if(!pi)throw new Error('Model không trả ảnh');
+  return 'data:'+(pi.inlineData.mimeType||'image/png')+';base64,'+pi.inlineData.data;
+}
+async function upgradeImg(target,prompt,who,after){
+  if(!S.imgModel||!S.aiImages||!hasKey())return;
+  try{const d=await genImage(prompt,who);if(!d)return;const id='ai_'+uid();await putMedia(id,d);target.mediaId=id;save();if(after)after();}
+  catch(e){if(!imgWarned){imgWarned=true;toast('Gemini chưa vẽ được ảnh ('+String(e.message||e).slice(0,60)+') → dùng thẻ minh họa');}}
 }
 
 /* ---------- DB ---------- */
@@ -543,6 +590,7 @@ const DB={
   open(){return new Promise((res,rej)=>{if(this._d)return res(this._d);const r=indexedDB.open('hd-ig-ducanh',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this._d=r.result;res(this._d)};r.onerror=()=>rej(r.error);});},
   async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
   async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});},
+  async clear(){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});},
   async allMedia(){const d=await this.open();return new Promise(res=>{const o={},req=d.transaction('kv').objectStore('kv').openCursor();req.onsuccess=e=>{const c=e.target.result;if(c){if(String(c.key).startsWith('m:')||c.key==='avatar'||c.key==='myAvatar')o[c.key]=c.value;c.continue();}else res(o);};req.onerror=()=>res(o);});}
 };
 const MEDIA=new Map();
@@ -577,18 +625,18 @@ function SEED_SOCIAL(){
   const now=Date.now(),H=3600000;
   return {
     posts:[
-      {id:'p_da1',author:'duong',handle:'ducanh.hoang',loc:'Long Biên, Hà Nội',ts:now-4*H,bg:'linear-gradient(135deg,#141e30,#243b55)',imgPrompt:'standing next to a glossy dark green Porsche 911 GT inside luxury Hanoi car showroom, wearing fitted black tee and silver chain, confident smirk',imgUrl:buildAiImgUrl('standing next to a glossy dark green Porsche 911 GT inside luxury Hanoi car showroom, fitted black tee','duong',101),cap:'Sáng nay khui công con 911 mới về bãi. Nhìn nước sơn khét lẹt không chê đâu được 🔥 #longbien',likes:342,liked:false,saved:false,cmts:[{u:'giaminh.auto',t:'Anh họ cho em qua quay ké 15p chiều nay đi 😭'},{u:'bach.pham',t:'Thay người yêu như thay áo còn xe thì giữ kỹ vãi =))'},{u:'ducanh.hoang',t:'@bach.pham cút mẹ mày đi, rảnh qua lau lazang cho tao'}]},
-      {id:'p_da2',author:'duong',handle:'ducanh.hoang',loc:'Tây Hồ, Hà Nội',ts:now-28*H,bg:'linear-gradient(135deg,#232526,#414345)',imgPrompt:'mirror selfie in dark luxury gym locker room, sleeveless black tank top showing muscular arms and dragon collarbone tattoo, holding iphone, cocky half-smile',imgUrl:buildAiImgUrl('mirror selfie in luxury gym, sleeveless black tank top showing muscular arms and collarbone tattoo, cocky half-smile','duong',102),cap:'Tập xong muộn lười đi ăn, có ai rủ đi lượn Hồ Tây hóng gió không nhỉ 🚬',likes:518,liked:false,saved:false,cmts:[{u:'baotram.ta',t:'Tối nay em cũng đang ở mạn Tây Hồ nè anh ơi 👀'},{u:'ducanh.hoang',t:'@baotram.ta anh về nhà ngủ rồi em'}]},
-      {id:'p_gh1',author:'giahuy',handle:'giahuy.tran',loc:'Phố cổ, Hà Nội',ts:now-18*H,bg:'linear-gradient(135deg,#373b44,#4286f4)',imgPrompt:'group of wealthy young Vietnamese men clinking whiskey glasses in private upscale Hanoi lounge room, warm party lights',imgUrl:buildAiImgUrl('group of wealthy young Vietnamese men clinking glasses in private luxury lounge Hanoi','other',103),cap:'Cảm ơn mấy thằng em hôm qua nhiệt tình quá. Riêng thằng @ducanh.hoang hôm qua bị gái gạt số ngay tại bàn vẫn cay tới sáng nay haha 😂',likes:214,liked:false,saved:false,cmts:[{u:'minhquan.le',t:'Quả mặt nó đực ra 2 giây tao cười suýt sặc bia'},{u:'ducanh.hoang',t:'@giahuy.tran @minhquan.le chúng mày bớt nhảm đi'}]},
-      {id:'p_me1',author:'me',handle:'mienmien.xx',loc:'Tây Hồ, Hà Nội',ts:now-22*H,bg:'linear-gradient(135deg,#ff9a9e,#fecfef)',imgPrompt:'mirror selfie wearing cute sexy white off-shoulder croptop and soft pastel pink mini skirt, slender waist, porcelain skin, small mole at cleavage, sweet confident smile',imgUrl:buildAiImgUrl('mirror selfie wearing white off-shoulder croptop and pastel pink mini skirt, slender waist, mole at cleavage','me',201),cap:'Lên đồ nhẹ đi tiệc cưới bạn, tối nay ai đó đứng ngó hơi kỹ nhỉ 🤭✨',likes:486,liked:true,saved:false,cmts:[{u:'maianh.ng',t:'Xinh phát điên lên được bé ơiiii, hôm qua mấy ông bàn bên cứ ngoái nhìn mãi 🔥'}]},
-      {id:'p_me2',author:'me',handle:'mienmien.xx',loc:'Hà Nội',ts:now-72*H,bg:'linear-gradient(135deg,#fbc2eb,#a6c1ee)',imgPrompt:'holding iced matcha latte and fresh strawberry cake in cozy sunlit Hanoi cafe, wearing soft cream cardigan slipping off one shoulder, dreamy violet eyes',imgUrl:buildAiImgUrl('holding iced matcha latte and strawberry cake in cozy sunlit cafe, soft cream cardigan off shoulder','me',202),cap:'Đang thèm đồ ngọt mà lười ra đường quá đi mất 🍓🤍',likes:392,liked:false,saved:false,cmts:[]},
-      {id:'p_me3',author:'me',handle:'mienmien.xx',loc:'Phố Tràng Tiền',ts:now-120*H,bg:'linear-gradient(135deg,#ff758c,#ff7eb3)',imgPrompt:'close up portrait wearing silky pastel pink slip dress showing collarbone and tiny mole at cleavage, glowing evening warm lights, glossy lips, alluring innocent vibe',imgUrl:buildAiImgUrl('portrait wearing silky pastel pink slip dress showing collarbone and tiny mole at cleavage, evening warm lights, alluring innocent vibe','me',203),cap:'Chụp vội trước khi quá giờ giới nghiêm 10h tối của bố mẹ 😅💗',likes:614,liked:false,saved:false,cmts:[{u:'maianh.ng',t:'Quả nốt ruồi son giữa ngực với xương quai xanh kia khối anh mất ngủ mất thôi em ơi 🥵'}]}
+      {id:'p_da1',author:'duong',handle:'ducanh.hoang',loc:'Long Biên, Hà Nội',ts:now-4*H,bg:'linear-gradient(135deg,#141e30,#243b55)',imgPrompt:'standing next to a glossy dark green Porsche 911 GT inside luxury Hanoi car showroom, wearing fitted black tee and silver chain, confident smirk',imgUrl:artCard('standing next to a glossy dark green Porsche 911 GT inside luxury Hanoi car showroom, fitted black tee','duong',101),cap:'Sáng nay khui công con 911 mới về bãi. Nhìn nước sơn khét lẹt không chê đâu được 🔥 #longbien',likes:342,liked:false,saved:false,cmts:[{u:'giaminh.auto',t:'Anh họ cho em qua quay ké 15p chiều nay đi 😭'},{u:'bach.pham',t:'Thay người yêu như thay áo còn xe thì giữ kỹ vãi =))'},{u:'ducanh.hoang',t:'@bach.pham cút mẹ mày đi, rảnh qua lau lazang cho tao'}]},
+      {id:'p_da2',author:'duong',handle:'ducanh.hoang',loc:'Tây Hồ, Hà Nội',ts:now-28*H,bg:'linear-gradient(135deg,#232526,#414345)',imgPrompt:'mirror selfie in dark luxury gym locker room, sleeveless black tank top showing muscular arms and dragon collarbone tattoo, holding iphone, cocky half-smile',imgUrl:artCard('mirror selfie in luxury gym, sleeveless black tank top showing muscular arms and collarbone tattoo, cocky half-smile','duong',102),cap:'Tập xong muộn lười đi ăn, có ai rủ đi lượn Hồ Tây hóng gió không nhỉ 🚬',likes:518,liked:false,saved:false,cmts:[{u:'baotram.ta',t:'Tối nay em cũng đang ở mạn Tây Hồ nè anh ơi 👀'},{u:'ducanh.hoang',t:'@baotram.ta anh về nhà ngủ rồi em'}]},
+      {id:'p_gh1',author:'giahuy',handle:'giahuy.tran',loc:'Phố cổ, Hà Nội',ts:now-18*H,bg:'linear-gradient(135deg,#373b44,#4286f4)',imgPrompt:'group of wealthy young Vietnamese men clinking whiskey glasses in private upscale Hanoi lounge room, warm party lights',imgUrl:artCard('group of wealthy young Vietnamese men clinking glasses in private luxury lounge Hanoi','other',103),cap:'Cảm ơn mấy thằng em hôm qua nhiệt tình quá. Riêng thằng @ducanh.hoang hôm qua bị gái gạt số ngay tại bàn vẫn cay tới sáng nay haha 😂',likes:214,liked:false,saved:false,cmts:[{u:'minhquan.le',t:'Quả mặt nó đực ra 2 giây tao cười suýt sặc bia'},{u:'ducanh.hoang',t:'@giahuy.tran @minhquan.le chúng mày bớt nhảm đi'}]},
+      {id:'p_me1',author:'me',handle:'mienmien.xx',loc:'Tây Hồ, Hà Nội',ts:now-22*H,bg:'linear-gradient(135deg,#ff9a9e,#fecfef)',imgPrompt:'mirror selfie wearing cute sexy white off-shoulder croptop and soft pastel pink mini skirt, slender waist, porcelain skin, small mole at cleavage, sweet confident smile',imgUrl:artCard('mirror selfie wearing white off-shoulder croptop and pastel pink mini skirt, slender waist, mole at cleavage','me',201),cap:'Lên đồ nhẹ đi tiệc cưới bạn, tối nay ai đó đứng ngó hơi kỹ nhỉ 🤭✨',likes:486,liked:true,saved:false,cmts:[{u:'maianh.ng',t:'Xinh phát điên lên được bé ơiiii, hôm qua mấy ông bàn bên cứ ngoái nhìn mãi 🔥'}]},
+      {id:'p_me2',author:'me',handle:'mienmien.xx',loc:'Hà Nội',ts:now-72*H,bg:'linear-gradient(135deg,#fbc2eb,#a6c1ee)',imgPrompt:'holding iced matcha latte and fresh strawberry cake in cozy sunlit Hanoi cafe, wearing soft cream cardigan slipping off one shoulder, dreamy violet eyes',imgUrl:artCard('holding iced matcha latte and strawberry cake in cozy sunlit cafe, soft cream cardigan off shoulder','me',202),cap:'Đang thèm đồ ngọt mà lười ra đường quá đi mất 🍓🤍',likes:392,liked:false,saved:false,cmts:[]},
+      {id:'p_me3',author:'me',handle:'mienmien.xx',loc:'Phố Tràng Tiền',ts:now-120*H,bg:'linear-gradient(135deg,#ff758c,#ff7eb3)',imgPrompt:'close up portrait wearing silky pastel pink slip dress showing collarbone and tiny mole at cleavage, glowing evening warm lights, glossy lips, alluring innocent vibe',imgUrl:artCard('portrait wearing silky pastel pink slip dress showing collarbone and tiny mole at cleavage, evening warm lights, alluring innocent vibe','me',203),cap:'Chụp vội trước khi quá giờ giới nghiêm 10h tối của bố mẹ 😅💗',likes:614,liked:false,saved:false,cmts:[{u:'maianh.ng',t:'Quả nốt ruồi son giữa ngực với xương quai xanh kia khối anh mất ngủ mất thôi em ơi 🥵'}]}
     ],
     stories:[
-      {id:'st_da1',author:'duong',handle:'ducanh.hoang',ts:now-2*H,imgUrl:buildAiImgUrl('red Ducati Streetfighter V4 S motorcycle parked inside moody private garage at night, dramatic lighting','duong',301),cap:'Ducati Streetfighter vừa thay dầu xong, tiếng pô nghe êm ru 🏍️',seen:false},
-      {id:'st_da2',author:'duong',handle:'ducanh.hoang',ts:now-1*H,imgUrl:buildAiImgUrl('view from inside BMW M4 steering wheel looking out at West Lake Hanoi night street lights, hand with silver ring and watch on wheel','duong',302),cap:'Tây Hồ tối nay gió mát phết. Ai đó chặn cửa không cho xin số mà tối về vẫn mò ra được IG =))',seen:false},
-      {id:'st_gh1',author:'giahuy',handle:'giahuy.tran',ts:now-5*H,imgUrl:buildAiImgUrl('billiards pool table in luxury moody Hanoi lounge with cocktails','other',303),cap:'Làm vài đường cơ giải trí tối nay anh em ơi 🎱',seen:false},
-      {id:'st_db1',author:'dinhbach',handle:'bach.pham',ts:now-3*H,imgUrl:buildAiImgUrl('neon bar counter in Hanoi with whiskey glasses and ice','other',304),cap:'Chủ xị @ducanh.hoang nay im ắng lạ thường, nghi đang đi thả thính lắm 🍻',seen:false}
+      {id:'st_da1',author:'duong',handle:'ducanh.hoang',ts:now-2*H,imgUrl:artCard('red Ducati Streetfighter V4 S motorcycle parked inside moody private garage at night, dramatic lighting','duong',301),cap:'Ducati Streetfighter vừa thay dầu xong, tiếng pô nghe êm ru 🏍️',seen:false},
+      {id:'st_da2',author:'duong',handle:'ducanh.hoang',ts:now-1*H,imgUrl:artCard('view from inside BMW M4 steering wheel looking out at West Lake Hanoi night street lights, hand with silver ring and watch on wheel','duong',302),cap:'Tây Hồ tối nay gió mát phết. Ai đó chặn cửa không cho xin số mà tối về vẫn mò ra được IG =))',seen:false},
+      {id:'st_gh1',author:'giahuy',handle:'giahuy.tran',ts:now-5*H,imgUrl:artCard('billiards pool table in luxury moody Hanoi lounge with cocktails','other',303),cap:'Làm vài đường cơ giải trí tối nay anh em ơi 🎱',seen:false},
+      {id:'st_db1',author:'dinhbach',handle:'bach.pham',ts:now-3*H,imgUrl:artCard('neon bar counter in Hanoi with whiskey glasses and ice','other',304),cap:'Chủ xị @ducanh.hoang nay im ắng lạ thường, nghi đang đi thả thính lắm 🍻',seen:false}
     ]
   };
 }
@@ -597,7 +645,7 @@ const DEF=()=>({
   v:2,started:Date.now(),msgs:[],mem:[],rem:[],events:[],mood:'bình thường',
   userName:'Miên Miên',userHandle:'mienmien.xx',userBio:'22 · Hà Nội 🎀\nmatcha latte & strawberry addict 🍓\n🔒 private · dm only if i know u',
   userPrivate:true,followState:'pending',
-  key:'',model:'gemini-2.5-flash-lite',rpModel:'',think:'minimal',real:true,manualSend:true,popups:true,
+  key:'',model:'gemini-2.5-flash-lite',fbModel:'gemini-2.5-flash-lite',slowSec:25,imgModel:'',proactive:true,chatBgs:{},rpModel:'',think:'minimal',real:true,manualSend:true,popups:true,
   aiImages:true,aiVoice:true,aiCall:true,aiSticker:true,autoDiary:true,sleepSchedule:false,himRecall:true,
   diary:{},diaryCounter:0,chatTheme:'default',darkMode:false,stickerPacks:[],sound:true,
   lastProactive:0,userMsgCount:0,introDone:false,lvOverride:-1,activeCid:'duong',mode:'chat',
@@ -622,6 +670,12 @@ function ensureState(){
   if(!S.followState) S.followState='pending';
   if(typeof S.userPrivate!=='boolean') S.userPrivate=true;
   if(!S.chatTheme) S.chatTheme='default';if(!S.think) S.think='minimal';
+  if(!S.chatBgs) S.chatBgs={};
+  if(!S.fbModel) S.fbModel='gemini-2.5-flash-lite';if(!S.slowSec) S.slowSec=25;if(S.imgModel===undefined) S.imgModel='';
+  if(S.proactive===undefined) S.proactive=true;
+  [].concat(S.posts,S.stories).forEach(o=>{if(o&&typeof o.imgUrl==='string'&&/pollinations\.ai/.test(o.imgUrl)&&!o.mediaId)o.imgUrl=artCard(o.imgPrompt||o.cap,o.author,hashStr(o.id||'')%999);});
+  Object.keys(S.chats).forEach(k=>(S.chats[k].msgs||[]).forEach(m=>{if(m.card&&typeof m.card.imgUrl==='string'&&/pollinations\.ai/.test(m.card.imgUrl)&&!m.card.mediaId)m.card.imgUrl=artCard(m.card.note,'duong',hashStr(m.id||'')%999);}));
+  (S.msgs||[]).forEach(m=>{if(m.card&&typeof m.card.imgUrl==='string'&&/pollinations\.ai/.test(m.card.imgUrl)&&!m.card.mediaId)m.card.imgUrl=artCard(m.card.note,'duong',hashStr(m.id||'')%999);});
   ensureDailySeed();
 }
 function ensureDailySeed(){
@@ -642,7 +696,7 @@ function chatMsgs(cid){cid=cid||S.activeCid;if(cid==='duong') return S.msgs;if(!
 function chatEvents(cid){cid=cid||S.activeCid;if(cid==='duong') return S.events;if(!S.chats[cid]) S.chats[cid]={msgs:[],events:[]};return S.chats[cid].events;}
 function addMilestone(text,kind){if(!text||S.milestones.some(x=>x.text===text)) return;S.milestones.push({id:uid(),text,kind:kind||'auto',ts:Date.now()});save();}
 
-async function load(){try{const s=await DB.get('state');if(s) S=Object.assign(DEF(),s);AVA=(await DB.get('avatar'))||'';MY_AVA=(await DB.get('myAvatar'))||'';}catch(e){}ensureState();}
+async function load(){try{const s=await DB.get('state');if(s) S=Object.assign(DEF(),s);AVA=(await DB.get('avatar'))||'';MY_AVA=(await DB.get('myAvatar'))||'';}catch(e){}ensureState();await keysLoad();}
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.set('state',S);}catch(e){}},200);}
 
@@ -672,7 +726,7 @@ function goView(id){
   if(id==='vAct') renderActivity();
   if(id==='vProf') renderProfile(profTarget);
   if(id==='vSearch') renderSearch();
-  if(id==='chatView'){updateChatHeader();renderAll();}
+  if(id==='chatView'){updateChatHeader();renderAll();applyChatBg();}
   updateBadges();
 }
 document.querySelectorAll('.navbtn[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='vProf') profTarget='me';goView(b.dataset.nav);});
@@ -722,10 +776,10 @@ function attachPostImg(box,p){
   wait.innerHTML=`<div style="font-size:13px;font-weight:600;opacity:.85">Đang tải ảnh…</div><div style="font-size:12px;opacity:.7">${esc(p.cap.slice(0,55))}</div>`;
   const im=document.createElement('img');im.loading='lazy';im.alt=p.cap||'photo';
   im.onload=()=>box.classList.add('loaded');
-  im.onerror=()=>{wait.innerHTML=`<div style="font-size:13px;font-weight:700">Chưa tải được ảnh AI</div><button class="btn ghost" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="event.stopPropagation()">↻ Tải lại</button>`;wait.querySelector('button').onclick=ev=>{ev.stopPropagation();im.src=buildAiImgUrl(p.imgPrompt||p.cap,p.author,Math.floor(Math.random()*999999));};};
+  im.onerror=()=>{wait.innerHTML=`<div style="font-size:13px;font-weight:700">Chưa tải được ảnh</div><button class="btn ghost" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="event.stopPropagation()">↻ Tải lại</button>`;wait.querySelector('button').onclick=ev=>{ev.stopPropagation();im.src=artCard(p.imgPrompt||p.cap,p.author,Math.floor(Math.random()*999999));};};
   box.appendChild(wait);box.appendChild(im);
   if(p.mediaId){getMedia(p.mediaId).then(u=>{if(u) im.src=u;});}
-  else{im.src=p.imgUrl||buildAiImgUrl(p.imgPrompt||p.cap,p.author);}
+  else{im.src=p.imgUrl||artCard(p.imgPrompt||p.cap,p.author);}
 }
 
 function renderFeed(){
@@ -784,12 +838,12 @@ function renderFeed(){
         <h3>Tùy chọn bài viết <button onclick="document.getElementById('mPop').classList.remove('on')">✕</button></h3>
         <div class="acts">
           <button id="pmImg">📷 Đổi ảnh thật từ iPad</button>
-          <button id="pmRedraw">✨ Vẽ lại ảnh 2.5D mới</button>
+          <button id="pmRedraw">✨ Đổi thẻ minh họa / vẽ lại bằng Gemini</button>
           <button id="pmShare">✈️ Gửi vào DM cho Đức Anh</button>
           ${p.author==='me'?'<button id="pmDel" class="danger-txt">🗑️ Xóa bài viết</button>':''}
         </div></div></div>`;
       mp.querySelector('#pmImg').onclick=()=>{mp.classList.remove('on');replacePostId=p.id;$('#fReplacePostImg').click();};
-      mp.querySelector('#pmRedraw').onclick=()=>{mp.classList.remove('on');p.mediaId='';p.imgUrl=buildAiImgUrl(p.imgPrompt||p.cap,p.author);save();renderFeed();toast('Đang vẽ ảnh mới…');};
+      mp.querySelector('#pmRedraw').onclick=()=>{mp.classList.remove('on');p.mediaId='';p.imgUrl=artCard(p.imgPrompt||p.cap,p.author,Math.floor(Math.random()*99999));save();renderFeed();if(S.imgModel&&S.aiImages){toast('Đang nhờ Gemini vẽ…');upgradeImg(p,p.imgPrompt||p.cap,p.author,()=>{if(curView==='vFeed')renderFeed();});}else toast('Đã đổi thẻ minh họa. Muốn ảnh thật thì bấm "Đổi ảnh" để chọn từ máy nha');};
       mp.querySelector('#pmShare').onclick=()=>{mp.classList.remove('on');sharePostToDM(p);};
       if(mp.querySelector('#pmDel')) mp.querySelector('#pmDel').onclick=()=>{mp.classList.remove('on');S.posts=S.posts.filter(x=>x.id!==p.id);save();renderFeed();};
       mp.classList.add('on');
@@ -820,7 +874,7 @@ function renderStorySlide(){
   $('#svReplyRow').style.display=isMe?'none':'flex';$('#svReacts').style.display=isMe?'none':'flex';
   const stg=$('#svStage');[...stg.children].forEach(ch=>{if(!ch.classList.contains('sv-tap'))ch.remove();});
   const im=document.createElement('img');
-  if(s.mediaId) getMedia(s.mediaId).then(u=>{if(u) im.src=u;});else im.src=s.imgUrl||buildAiImgUrl(s.cap,s.author);
+  if(s.mediaId) getMedia(s.mediaId).then(u=>{if(u) im.src=u;});else im.src=s.imgUrl||artCard(s.cap,s.author);
   stg.prepend(im);
   const cp=document.createElement('div');cp.className='sv-cap';cp.textContent=s.cap;stg.appendChild(cp);
   let pct=0;const bar=bars.children[svIdx].querySelector('i');
@@ -842,7 +896,7 @@ function renderComments(){
 $('#cmtSend').onclick=async()=>{
   const t=$('#cmtInp').value.trim();if(!t)return;const p=S.posts.find(x=>x.id===curPostId);if(!p)return;
   $('#cmtInp').value='';p.cmts.push({u:S.userHandle,t});save();renderComments();renderFeed();
-  if(p.author==='duong'&&S.key){
+  if(p.author==='duong'&&hasKey()){
     chatEvents('duong').push('Em vừa bình luận bài "'+p.cap.slice(0,35)+'": "'+t+'"');
     try{
       const r=await gem([{role:'user',parts:[{text:`Em (@${S.userHandle}) bình luận dưới bài "${p.cap}" của bạn là: "${t}". Follow: ${S.followState}. Trả 1 câu cmt ngắn đúng giọng Hoàng Đức Anh. JSON {"messages":["..."],"mood":"vui"}`}]}],sysPrompt('duong'));
@@ -888,7 +942,7 @@ function renderProfile(who){
     posts.forEach(p=>{
       const cell=document.createElement('div');cell.className='gcell';
       const im=document.createElement('img');
-      if(p.mediaId) getMedia(p.mediaId).then(u=>{if(u)im.src=u;});else im.src=p.imgUrl||buildAiImgUrl(p.imgPrompt||p.cap,p.author);
+      if(p.mediaId) getMedia(p.mediaId).then(u=>{if(u)im.src=u;});else im.src=p.imgUrl||artCard(p.imgPrompt||p.cap,p.author);
       cell.appendChild(im);cell.insertAdjacentHTML('beforeend',`<div class="g-cap">${esc(p.cap)}</div>`);
       cell.onclick=()=>openComments(p.id);g.appendChild(cell);
     });
@@ -921,7 +975,7 @@ function renderSearch(){
   const q=$('#searchInp').value.trim().toLowerCase(),box=$('#searchRes');box.innerHTML='';
   if(!q){
     box.innerHTML='<small style="color:var(--sub)">Gõ từ khóa tìm tin nhắn cũ hoặc chạm vào bài khám phá:</small><div class="grid3" style="margin-top:10px" id="expGrid"></div>';
-    const eg=$('#expGrid');(S.posts||[]).forEach(p=>{const c=document.createElement('div');c.className='gcell';const im=document.createElement('img');if(p.mediaId)getMedia(p.mediaId).then(u=>{if(u)im.src=u;});else im.src=p.imgUrl||buildAiImgUrl(p.imgPrompt||p.cap,p.author);c.appendChild(im);c.onclick=()=>openComments(p.id);eg.appendChild(c);});
+    const eg=$('#expGrid');(S.posts||[]).forEach(p=>{const c=document.createElement('div');c.className='gcell';const im=document.createElement('img');if(p.mediaId)getMedia(p.mediaId).then(u=>{if(u)im.src=u;});else im.src=p.imgUrl||artCard(p.imgPrompt||p.cap,p.author);c.appendChild(im);c.onclick=()=>openComments(p.id);eg.appendChild(c);});
     return;
   }
   chatMsgs('duong').filter(m=>!m.deleted&&m.text&&m.text.toLowerCase().includes(q)).slice(-30).reverse().forEach(m=>{
@@ -940,9 +994,9 @@ $('#npSubmit').onclick=async()=>{
   const file=$('#npFile').files[0],cap=$('#npCap').value.trim()||'✨',loc=$('#npLoc').value.trim();
   let mediaId='',imgUrl='';
   if(file){const data=await pickImage(file,1080);mediaId='post_'+uid();await putMedia(mediaId,data);}
-  else imgUrl=buildAiImgUrl(cap,'me');
+  else imgUrl=artCard(cap,'me');
   if(npKind==='post'){
-    S.posts.unshift({id:'p_'+uid(),author:'me',handle:S.userHandle,loc:loc||'Hà Nội',ts:Date.now(),bg:'linear-gradient(135deg,#ff9a9e,#fad0c4)',imgPrompt:cap,imgUrl,mediaId,cap,likes:1,liked:false,saved:false,cmts:[]});
+    {const mp0={id:'p_'+uid(),author:'me',handle:S.userHandle,loc:loc||'Hà Nội',ts:Date.now(),bg:'linear-gradient(135deg,#ff9a9e,#fad0c4)',imgPrompt:cap,imgUrl,mediaId,cap,likes:1,liked:false,saved:false,cmts:[]};S.posts.unshift(mp0);if(!mediaId)upgradeImg(mp0,cap,'me',()=>{if(curView==='vFeed')renderFeed();});}
     if(S.followState==='accepted'||!S.userPrivate) chatEvents('duong').push('Em vừa đăng bài mới trên IG: "'+cap.slice(0,60)+'"');
   }else{
     S.stories.unshift({id:'st_'+uid(),author:'me',handle:S.userHandle,ts:Date.now(),imgUrl,mediaId,cap,seen:false});
@@ -1015,7 +1069,7 @@ function tick(){
   const now=Date.now();let ch=false;const cm=chatMsgs();
   cm.forEach(m=>{if(m.from==='u'&&m.st&&m.st!=='seen'&&m.st!=='draft'){if(m.st==='sent'&&now>=m.dAt){m.st='delivered';ch=true;}if(m.st==='delivered'&&now>=m.sAt){m.st='seen';ch=true;}}});
   if(ch){save();refreshStatus();}
-  if(!running&&S.key&&S.introDone){
+  if(!running&&hasKey()&&S.introDone){
     const need=cm.filter(m=>m.from==='u'&&m.st==='seen'&&m.answered===false);
     if(need.length){need.forEach(m=>m.answered=true);if(need.some(m=>!m.deleted)){save();queueTurn(undefined,false,S.activeCid);}}
   }
@@ -1048,7 +1102,7 @@ function buildMW(m){
     const {row,bw}=mkRow(m);const sp=m.sharedPost,card=document.createElement('div');card.className='dm-post';
     card.innerHTML=`<div class="dm-post-hd">@${esc(sp.handle)}</div><div class="dm-post-img"></div><div class="dm-post-cap">${esc(sp.cap)}</div>`;
     const ib=card.querySelector('.dm-post-img'),im=document.createElement('img');
-    if(sp.mediaId)getMedia(sp.mediaId).then(u=>{if(u)im.src=u;});else im.src=sp.imgUrl||buildAiImgUrl(sp.cap,sp.author);
+    if(sp.mediaId)getMedia(sp.mediaId).then(u=>{if(u)im.src=u;});else im.src=sp.imgUrl||artCard(sp.cap,sp.author);
     ib.appendChild(im);card.onclick=()=>openComments(sp.id);bw.appendChild(card);mw.appendChild(row);
   }
   if(m.voice){
@@ -1077,8 +1131,9 @@ function buildMW(m){
   if(m.card){
     const {row,bw}=mkRow(m);const k=m.card,c=document.createElement('div');c.className='card'+(k.type==='snap'?' snap':k.type==='call'?' call':'');
     if(k.type==='snap'){
-      const url=k.imgUrl||buildAiImgUrl(k.note||'casual candid selfie in Hanoi','duong');
-      c.innerHTML=`<div class="ph"><span>Đang vẽ ảnh 2.5D…</span><img src="${esc(url)}" onload="this.previousElementSibling.style.display='none'"></div><div class="cap">${esc(k.note||'')}</div>`;
+      const url=k.imgUrl||artCard(k.note||'casual candid selfie in Hanoi','duong');
+      c.innerHTML=`<div class="ph"><span>Đang tải ảnh…</span><img src="${esc(url)}" onload="this.previousElementSibling.style.display='none'"></div><div class="cap">${esc(k.note||'')}</div>`;
+      if(k.mediaId)getMedia(k.mediaId).then(u=>{const im=c.querySelector('img');if(u&&im)im.src=u;});
     }else if(k.type==='call'){
       c.innerHTML=`<div class="ch"><span>📞 Cuộc gọi nhỡ</span><span>${fmtTime(m.ts)}</span></div><div class="cb"><b>${esc(dispName(getContact('duong')))}</b><em>${esc(k.note||'Anh gọi lúc em không nghe')}</em></div><div class="cf"><button>Gọi lại</button></div>`;
       c.querySelector('button').onclick=e=>{e.stopPropagation();openCallPopup();};
@@ -1135,8 +1190,9 @@ function openCardPopup(m,autoSfx){
   const k=m.card,mp=$('#mPop');mp.innerHTML='';const box=document.createElement('div');box.className='pop-box';
   const x=document.createElement('button');x.className='pop-close';x.textContent='✕';x.onclick=closePop;box.appendChild(x);
   if(k.type==='snap'){
-    const url=k.imgUrl||buildAiImgUrl(k.note||'casual candid selfie in Hanoi','duong');
-    box.classList.add('pop-snap');box.innerHTML+=`<div class="ps-frame"><img src="${esc(url)}"></div><div style="font-size:15px;font-weight:700;padding:10px 4px">${esc(k.note||'')}</div><button class="btn" style="width:100%">❤️ Thả tim</button>`;
+    const url=k.imgUrl||artCard(k.note||'casual candid selfie in Hanoi','duong');
+    box.classList.add('pop-snap');box.innerHTML+=`<div class="ps-frame"><img id="psImg" src="${esc(url)}"></div><div style="font-size:15px;font-weight:700;padding:10px 4px">${esc(k.note||'')}</div><button class="btn" style="width:100%">❤️ Thả tim</button>`;
+    if(k.mediaId)getMedia(k.mediaId).then(u=>{const im=box.querySelector('#psImg');if(u&&im)im.src=u;});
     box.querySelector('.btn').onclick=()=>{setReaction(m,'me','❤️');closePop();};
   }else if(k.type==='music'){
     box.classList.add('pop-music');const q=encodeURIComponent([k.item,k.artist].filter(Boolean).join(' '));
@@ -1210,7 +1266,7 @@ Trả JSON đúng schema.`;
 }
 
 async function buildContents(note,cid){
-  cid=cid||S.activeCid;const h=chatMsgs(cid).filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).slice(-32);
+  cid=cid||S.activeCid;const h=chatMsgs(cid).filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).slice(-20);
   const out=[];let grp=null;
   const flush=()=>{if(!grp)return;out.push(grp.role==='user'?{role:'user',parts:[{text:grp.t.join('\n')}].concat(grp.x)}:{role:'model',parts:[{text:JSON.stringify({messages:grp.t})}]});grp=null;};
   for(let i=0;i<h.length;i++){
@@ -1241,27 +1297,105 @@ function parseAI(txt){
   return o;
 }
 
-async function gem(contents,system,customSchema,opts){
-  const isRP=!!(opts&&opts.isRP),model=(isRP&&S.rpModel&&S.rpModel.trim())?S.rpModel.trim():(S.model||'gemini-2.5-flash-lite');
-  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
-  const th=S.think||'minimal';
-  const tc=/gemini-3/i.test(model)?{thinkingLevel:th}:(/2\.5/.test(model)&&!/pro/.test(model)?{thinkingBudget:th==='minimal'?0:512}:null);
-  const attempts=[true,false];
-  for(const useTc of attempts){
-    const gc={maxOutputTokens:isRP?4096:2048,responseMimeType:'application/json',responseSchema:customSchema||SCHEMA};
-    if(!/gemini-3/i.test(model)){gc.temperature=isRP?1.05:1.0;gc.topP=0.95;}
-    if(useTc&&tc)gc.thinkingConfig=tc;
-    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),40000);
-    let r;
-    try{r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(c=>({category:c,threshold:'BLOCK_ONLY_HIGH'}))})});}
-    catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'Quá 40s (đổi sang Flash-Lite hoặc tắt suy nghĩ)':'Lỗi mạng');}
-    clearTimeout(to);
-    if(r.status===400&&useTc) continue; // Retry bỏ thinkingConfig nếu model không hỗ trợ
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j?.error?.message||('HTTP '+r.status));}
-    const j=await r.json(),txt=(j?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
-    if(!txt)throw new Error('Gemini trả rỗng');
-    return customSchema?JSON.parse(txt):parseAI(txt);
+/* ---------- KEY POOL + GỌI GEMINI ---------- */
+const KEYS_LS='hdig_keys_v1';
+let KEYS=[],STICKY=0,LAST=null;const THINK_MEMO={};
+function hasKey(){return KEYS.some(k=>!k.dead);}
+function keysSave(){const o=KEYS.map(x=>({k:x.k,cd:x.cd,dead:x.dead,n:x.n}));try{localStorage.setItem(KEYS_LS,JSON.stringify(o));}catch(e){}DB.set('keys',o).catch(()=>{});}
+async function keysLoad(){
+  let o=null;try{o=await DB.get('keys');}catch(e){}
+  if(!Array.isArray(o)||!o.length){try{o=JSON.parse(localStorage.getItem(KEYS_LS)||'null');}catch(e){}}
+  KEYS=(Array.isArray(o)?o:[]).filter(x=>x&&x.k).map(x=>({k:String(x.k),cd:x.cd||{},dead:x.dead||'',n:x.n||0}));
+  if(S.key&&!KEYS.some(x=>x.k===S.key)){KEYS.push({k:S.key,cd:{},dead:'',n:0});keysSave();}
+  S.key='';
+}
+function addKeys(txt){
+  const found=String(txt||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^AIza[0-9A-Za-z_\-]{20,}$/.test(x));let n=0;
+  found.forEach(k=>{if(!KEYS.some(x=>x.k===k)){KEYS.push({k,cd:{},dead:'',n:0});n++;}});
+  if(n)keysSave();return {n,dup:found.length-n,bad:String(txt||'').split(/[\s,;]+/).filter(Boolean).length-found.length};
+}
+function maskKey(k){return k.slice(0,6)+'…'+k.slice(-4);}
+function nextPacificMidnight(){
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'numeric',minute:'numeric',second:'numeric'});
+  const p=f.formatToParts(new Date()).reduce((o,x)=>(o[x.type]=+x.value,o),{});
+  const secs=(p.hour%24)*3600+p.minute*60+p.second;return Date.now()+(86400-secs)*1000+3000;
+}
+function fmtClock(ts){return new Date(ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function classify(status,j){
+  const msg=(j&&j.error&&j.error.message)||('HTTP '+status),det=JSON.stringify((j&&j.error&&j.error.details)||[]),all=msg+' '+det,st=(j&&j.error&&j.error.status)||'';
+  if(status===429||st==='RESOURCE_EXHAUSTED'){
+    if(/limit:\s*0\b/.test(all)&&/image|imagen/i.test(all))return {kind:'nofree',msg:'Key free không có quota vẽ ảnh'};
+    if(/PerDay|per day|daily/i.test(all))return {kind:'quota',until:nextPacificMidnight(),why:'hết quota ngày',msg};
+    const m=det.match(/"retryDelay":"(\d+(?:\.\d+)?)s"/);return {kind:'quota',until:Date.now()+((m?+m[1]:60)+3)*1000,why:'quá tốc độ/phút',msg};
   }
+  if(status===400&&/API key not valid|API_KEY_INVALID|API key expired/i.test(all))return {kind:'dead',msg:'Key sai hoặc hết hạn'};
+  if(status===403)return {kind:'dead',msg:/leaked/i.test(all)?'Key bị Google khoá (lộ key)':'Key bị từ chối (403)'};
+  if(status===500||status===502||status===503||status===504)return {kind:'busy',msg:'Máy chủ Gemini đang quá tải'};
+  if(status===404)return {kind:'nomodel',msg:'Không có model này: '+msg};
+  return {kind:'other',status,msg};
+}
+function mkErr(c){const e=new Error(c.msg||'Lỗi');e.kind=c.kind;e.status=c.status;return e;}
+function pickKey(model,tried,only){
+  const now=Date.now(),ok=k=>!k.dead&&!tried.has(k)&&(k.cd[model]||0)<=now&&(!only||k===only);
+  const st=KEYS[STICKY];if(st&&ok(st))return st;
+  return KEYS.find(ok)||null;
+}
+async function callApi(model,body,o){
+  o=o||{};const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
+  const tried=new Set();let lastErr=null;
+  for(let i=0;i<KEYS.length;i++){
+    const key=pickKey(model,tried,o.only);if(!key)break;tried.add(key);
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),o.timeout||30000),t0=performance.now();let r;
+    try{r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key.k},body:JSON.stringify(body)});}
+    catch(e){clearTimeout(to);const er=new Error(e.name==='AbortError'?'Quá thời gian chờ':'Lỗi mạng');er.kind=e.name==='AbortError'?'timeout':'net';throw er;}
+    clearTimeout(to);
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){key.n=(key.n||0)+1;STICKY=KEYS.indexOf(key);LAST={ms:Math.round(performance.now()-t0),key:STICKY+1,model};return j;}
+    const c=classify(r.status,j);
+    if(c.kind==='quota'){key.cd[model]=c.until;keysSave();lastErr=mkErr(c);lastErr.why=c.why;if(i<KEYS.length-1)toast('🔁 Key '+(KEYS.indexOf(key)+1)+' '+c.why+' → đổi key khác');continue;}
+    if(c.kind==='dead'){key.dead=c.msg;keysSave();lastErr=mkErr(c);continue;}
+    if(c.kind==='busy'){key.cd[model]=Date.now()+8000;lastErr=mkErr(c);continue;}
+    throw mkErr(c);
+  }
+  if(lastErr)throw lastErr;
+  if(o.only)throw new Error('Key này đang nghỉ hoặc đã lỗi');
+  let soon=Infinity;KEYS.forEach(k=>{if(!k.dead){const t=k.cd[model]||0;if(t<soon)soon=t;}});
+  const e=new Error(soon===Infinity?'Chưa có API key hợp lệ — thêm key trong Cài đặt':'Tất cả key đang hết quota với '+model+'. Key sớm nhất dùng lại lúc '+fmtClock(soon));e.kind='allcool';throw e;
+}
+function thinkConfigs(model,th){
+  let list;
+  if(/gemini-3/i.test(model))list=[{thinkingLevel:th},th!=='low'?{thinkingLevel:'low'}:null,null];
+  else if(/2\.5/.test(model)&&!/pro/.test(model))list=[{thinkingBudget:th==='minimal'?0:512},null];
+  else list=[null];
+  const m=THINK_MEMO[model];return (m!==undefined&&m<list.length)?list.slice(m).map((x,i)=>({x,i:m+i})):list.map((x,i)=>({x,i}));
+}
+function typingNote(t){const e=document.querySelector('#typing em');if(e)e.textContent=t||'Đang nhập…';}
+async function gem(contents,system,customSchema,opts){
+  const isRP=!!(opts&&opts.isRP),primary=(isRP&&S.rpModel&&S.rpModel.trim())?S.rpModel.trim():(S.model||'gemini-2.5-flash-lite');
+  const fb=(S.fbModel||'gemini-2.5-flash-lite').trim(),chain=[primary];if(fb&&fb!==primary)chain.push(fb);
+  const th=S.think||'minimal',sys=[{category:'HARM_CATEGORY_HARASSMENT'},{category:'HARM_CATEGORY_HATE_SPEECH'},{category:'HARM_CATEGORY_SEXUALLY_EXPLICIT'},{category:'HARM_CATEGORY_DANGEROUS_CONTENT'}].map(x=>({category:x.category,threshold:'BLOCK_ONLY_HIGH'}));
+  let lastE=null;
+  for(let mi=0;mi<chain.length;mi++){
+    const model=chain[mi];
+    for(const {x:tc,i:ti} of thinkConfigs(model,th)){
+      const gc={maxOutputTokens:isRP?4096:2048,responseMimeType:'application/json',responseSchema:customSchema||SCHEMA};
+      if(!/gemini-3/i.test(model)){gc.temperature=isRP?1.05:1.0;gc.topP=0.95;}
+      if(tc)gc.thinkingConfig=tc;
+      try{
+        const j=await callApi(model,{systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:sys},{timeout:mi===0?Math.max(8,+S.slowSec||25)*1000:35000});
+        const txt=(j?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+        if(!txt){const fr=j?.candidates?.[0]?.finishReason;const er=new Error(fr&&fr!=='STOP'?'Gemini chặn/cắt tin ('+fr+')':'Gemini trả rỗng');er.kind='empty';throw er;}
+        THINK_MEMO[model]=ti;if(LAST)LAST.fb=mi>0;typingNote();
+        return customSchema?JSON.parse(txt):parseAI(txt);
+      }catch(e){
+        if(e.kind==='other'&&e.status===400&&/think|budget/i.test(e.message))continue;
+        lastE=e;
+        if(mi<chain.length-1)typingNote(e.kind==='timeout'?'Model chính chậm → đổi sang model nhanh…':'Đổi sang model dự phòng…');
+        break;
+      }
+    }
+  }
+  throw lastE||new Error('Gemini lỗi');
 }
 
 let running=false,dirty=false;
@@ -1270,9 +1404,9 @@ async function queueTurn(note,pro,cid){
   running=true;try{do{dirty=false;await runTurn(note,pro,cid);note=undefined;pro=false;}while(dirty);}finally{running=false;}
 }
 async function runTurn(note,pro,cid){
-  if(!S.key){openSettings();return;}
+  if(!hasKey()){openSettings();return;}
   const isD=(cid==='duong'),isRP=(isD&&S.mode==='rp'),evN=chatEvents(cid).length,show=(curView==='chatView'&&cid===S.activeCid);
-  if(show){$('#typing').style.display='flex';scrollEnd();}
+  if(show){typingNote();$('#typing').style.display='flex';scrollEnd();}
   let r;
   try{r=await gem(await buildContents(note,cid),sysPrompt(cid),null,{isRP});}
   catch(err){if(show){$('#typing').style.display='none';addMsg('s','⚠️ '+err.message,{kind:'notice'},cid);}return;}
@@ -1285,15 +1419,15 @@ async function runTurn(note,pro,cid){
     if(r.react){const lu=[...S.msgs].reverse().find(m=>m.from==='u'&&!m.deleted);if(lu){lu.rx=lu.rx||{};lu.rx.him=r.react;if(show)refreshRow(lu);}}
     (r.new_memories||[]).forEach(t=>{t=String(t||'').trim();if(t&&!S.mem.some(x=>x.text.toLowerCase()===t.toLowerCase())){S.mem.push({id:uid(),text:t,ts:Date.now()});toast('🧠 Ghi nhớ: '+t);}});
     if(r.user_nickname&&level()>=2)S.myNickByHim=String(r.user_nickname).slice(0,30);
-    if(r.new_story&&r.new_story.cap){S.stories.unshift({id:'st_'+uid(),author:'duong',handle:'ducanh.hoang',ts:Date.now(),imgUrl:buildAiImgUrl(r.new_story.image_prompt||r.new_story.cap,'duong'),cap:r.new_story.cap,seen:false});toast('📸 Đức Anh vừa đăng Story!');}
-    if(r.new_post&&r.new_post.cap){S.posts.unshift({id:'p_'+uid(),author:'duong',handle:'ducanh.hoang',loc:r.new_post.loc||'Hà Nội',ts:Date.now(),imgPrompt:r.new_post.image_prompt||r.new_post.cap,imgUrl:buildAiImgUrl(r.new_post.image_prompt||r.new_post.cap,'duong'),cap:r.new_post.cap,likes:128,liked:false,saved:false,cmts:[]});toast('📷 Đức Anh vừa đăng ảnh mới!');}
+    if(r.new_story&&r.new_story.cap){{const ns={id:'st_'+uid(),author:'duong',handle:'ducanh.hoang',ts:Date.now(),imgUrl:artCard(r.new_story.image_prompt||r.new_story.cap,'duong'),cap:r.new_story.cap,seen:false};S.stories.unshift(ns);upgradeImg(ns,r.new_story.image_prompt||r.new_story.cap,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📸 Đức Anh vừa đăng Story!');}
+    if(r.new_post&&r.new_post.cap){{const np={id:'p_'+uid(),author:'duong',handle:'ducanh.hoang',loc:r.new_post.loc||'Hà Nội',ts:Date.now(),imgPrompt:r.new_post.image_prompt||r.new_post.cap,imgUrl:artCard(r.new_post.image_prompt||r.new_post.cap,'duong'),cap:r.new_post.cap,likes:128,liked:false,saved:false,cmts:[]};S.posts.unshift(np);upgradeImg(np,np.imgPrompt,'duong',()=>{if(curView==='vFeed')renderFeed();});}toast('📷 Đức Anh vừa đăng ảnh mới!');}
     if(r.react_user_post&&r.react_user_post.post_id&&(S.followState==='accepted'||!S.userPrivate)){const up=S.posts.find(x=>x.id===r.react_user_post.post_id);if(up){up.likes++;if(r.react_user_post.comment)up.cmts.push({u:'ducanh.hoang',t:r.react_user_post.comment});S.acts.unshift({id:uid(),type:'like',ts:Date.now(),text:'ducanh.hoang đã bình luận: "'+(r.react_user_post.comment||'❤️')+'"'});}}
   }
   const pm=Object.assign({},isRP?{rp:true}:{},pro?{pro:true}:{});
   for(const msg of (r.messages||[])){addMsg('a',msg,pm,cid);if(show)ping();await sleep(220);}
   if(isD&&r.voice&&S.aiVoice){addMsg('a','',Object.assign({voice:r.voice},pm),cid);if(show)ping();}
-  if(isD&&r.image_prompt&&S.aiImages&&!isRP){const cm=addMsg('a','',Object.assign({card:{type:'snap',imgUrl:buildAiImgUrl(r.image_prompt,'duong'),note:r.image_caption||'Gửi em'}},pm),cid);if(show&&S.popups)openCardPopup(cm,true);}
-  if(isD&&r.card){const c=r.card;if(c.type==='snap'&&!c.imgUrl)c.imgUrl=buildAiImgUrl(c.note||'candid shot in Hanoi','duong');const cm=addMsg('a','',Object.assign({card:c},pm),cid);if(show&&S.popups)openCardPopup(cm,true);}
+  if(isD&&r.image_prompt&&S.aiImages&&!isRP){const cd={type:'snap',imgUrl:artCard(r.image_prompt,'duong'),note:r.image_caption||'Gửi em'};const cm=addMsg('a','',Object.assign({card:cd},pm),cid);if(show&&S.popups)openCardPopup(cm,true);upgradeImg(cd,r.image_prompt,'duong',()=>{if(curView==='chatView')renderAll();});}
+  if(isD&&r.card){const c=r.card;if(c.type==='snap'&&!c.imgUrl)c.imgUrl=artCard(c.note||'candid shot in Hanoi','duong');const cm=addMsg('a','',Object.assign({card:c},pm),cid);if(show&&S.popups)openCardPopup(cm,true);if(c.type==='snap')upgradeImg(c,c.note,'duong',()=>{if(curView==='chatView')renderAll();});}
   if(isD){S.diaryCounter=(S.diaryCounter||0)+1;if(S.autoDiary&&S.diaryCounter>=16)setTimeout(()=>syncDiaryNow(true),2000);}
   save();updateChatHeader();updateBadges();
 }
@@ -1306,7 +1440,7 @@ function addMsg(from,text,extra,cid){
   save();return m;
 }
 function sendUser(o){
-  if(!S.key){openSettings();return;}
+  if(!hasKey()){openSettings();return;}
   unlockAudio();sendPop();
   const extra=S.manualSend?{st:'draft',answered:false}:Object.assign({st:'sent',answered:false},planDelivery());
   if(replyTo){extra.reply=replyTo;replyTo=null;$('#replybar').classList.remove('on');}
@@ -1343,7 +1477,7 @@ $('#selDelBtn').onclick=()=>{if(!picked.size||!confirm('Xóa '+picked.size+' tin
 function pruneDiaryFromTs(ts){if(S.activeCid!=='duong')return;const dk=todayKey(ts);Object.keys(S.diary).forEach(k=>{if(k>dk)delete S.diary[k];else if(k===dk){const pm=S.diary[k].meOnly||[];S.diary[k]={dateLabel:ensureDiaryDay(k).dateLabel,weather:S.env.weather,summary:'',keywords:[],shared:[],himOnly:[],meOnly:pm,timeline:buildDayTimeline(k)};}});S.diaryCounter=0;}
 function syncDiaryTimelineAfterDelete(ts){const dk=todayKey(ts);if(S.diary[dk])S.diary[dk].timeline=buildDayTimeline(dk);}
 async function syncDiaryNow(silent){
-  if(!S.key)return;const dk=todayKey(),cur=ensureDiaryDay(dk);cur.timeline=buildDayTimeline(dk);
+  if(!hasKey())return;const dk=todayKey(),cur=ensureDiaryDay(dk);cur.timeline=buildDayTimeline(dk);
   const rec=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted&&todayKey(m.ts)===dk).slice(-32);if(rec.length<2){if(!silent)toast('Nhắn thêm vài câu nha');return;}
   const log=rec.map(m=>fmtHMS(m.ts)+' '+(m.from==='u'?'Em: ':'Đức Anh: ')+(m.text||m.voice||preview(m))).join('\n');
   const prevNote=cur.summary?`Tóm tắt phần trước trong ngày (GỘP NỐI TIẾP): ${cur.summary}\n`:'';
@@ -1360,7 +1494,7 @@ function renderSlowProf(box){
 
 /* ---------- MODALS, STICKERS, SETTINGS ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('on'));
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&!(m.id==='mSet'&&!S.key))m.classList.remove('on');}));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&!(m.id==='mSet'&&!hasKey()))m.classList.remove('on');}));
 $('#bChatInfo').onclick=()=>{const tg=$('#themeGrid');tg.innerHTML='';IG_THEMES.forEach(t=>{const b=document.createElement('button');b.className='th-btn'+(S.chatTheme===t.id?' on':'');b.innerHTML=`<span class="th-dot" style="background:linear-gradient(135deg,${t.c1},${t.c2})"></span>${t.name}`;b.onclick=()=>{S.chatTheme=t.id;applyLook();save();$('#bChatInfo').click();};tg.appendChild(b);});$('#mChatInfo').classList.add('on');};
 $('#btnOpenNick').onclick=()=>{$('#mChatInfo').classList.remove('on');const c=getContact();$('#nickForLbl').textContent='Biệt danh cho '+c.name;$('#nickInp').value=c.nickByMe||'';$('#himNickEditWrap').style.display=c.id==='duong'?'block':'none';$('#himNickInp').value=S.myNickByHim||'';$('#mNick').classList.add('on');};
 $('#btnViewHimProf').onclick=()=>{$('#mChatInfo').classList.remove('on');profTarget=S.activeCid;goView('vProf');};
@@ -1397,55 +1531,150 @@ function pickImage(file,max){return new Promise((res,rej)=>{const fr=new FileRea
 function showMemTab(w){['Diary','Mem','Log'].forEach(t=>{$('#tab'+t).classList.toggle('on',t===w);$('#pane'+t).style.display=t===w?'block':'none';});if(w==='Diary')renderDiary();if(w==='Mem'){const b=$('#memList');b.innerHTML='';S.mem.slice().reverse().forEach(m=>{const d=document.createElement('div');d.className='mem';d.innerHTML=`<span>${esc(m.text)}</span><button>✕</button>`;d.querySelector('button').onclick=()=>{S.mem=S.mem.filter(x=>x.id!==m.id);save();showMemTab('Mem');};b.appendChild(d);});}if(w==='Log'){const box=$('#logBody');box.innerHTML='<div id="slowSub"></div>';renderSlowProf($('#slowSub'));}}
 $('#bMem').onclick=()=>{showMemTab('Diary');$('#mMem').classList.add('on');};$('#tabDiary').onclick=()=>showMemTab('Diary');$('#tabMem').onclick=()=>showMemTab('Mem');$('#tabLog').onclick=()=>showMemTab('Log');
 $('#bSyncDiary').onclick=()=>syncDiaryNow(false);$('#bAddDiary').onclick=()=>{$('#diaryAddBox').style.display='block';};$('#dCancelManual').onclick=()=>{$('#diaryAddBox').style.display='none';};
-$('#dSaveManual').onclick=()=>{const txt=$('#dText').value.trim();if(!txt)return;const d=ensureDiaryDay(),sc=$('#dScope').value;if(sc==='shared')d.shared.push(txt);else if(sc==='himOnly')d.himOnly.push(txt);else d.meOnly.push(txt);$('#dText').value='';$('#diaryAddBox').style.display='none';save();renderDiary();};
-$('#memAdd').onclick=()=>{const t=$('#memNew').value.trim();if(!t)return;S.mem.push({id:uid(),text:t,ts:Date.now()});$('#memNew').value='';save();showMemTab('Mem');};
+$('#dSaveManual').onclick=()=>{const t=$('#dText').value.trim();if(!t)return;const cur=ensureDiaryDay(),sc=$('#dScope').value;(cur[sc]=cur[sc]||[]).push(t);const kw=$('#dKw').value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);cur.keywords=[...new Set([...(cur.keywords||[]),...kw])];$('#dText').value='';$('#dKw').value='';$('#diaryAddBox').style.display='none';save();renderDiary();toast('Đã ghi vào Nhật ký');};
 
-$('#myNoteSave').onclick=()=>{S.myNote=$('#myNoteInp').value.trim();save();$('#mMyNote').classList.remove('on');if(curView==='vInbox')renderInbox();};
-$('#myNoteClr').onclick=()=>{S.myNote='';save();$('#mMyNote').classList.remove('on');if(curView==='vInbox')renderInbox();};
-$('#bAddC').onclick=()=>$('#mAddC').classList.add('on');
-$('#acCreate').onclick=()=>{const n=$('#acName').value.trim();if(!n)return;S.contacts.push({id:'c_'+uid(),name:n,handle:n.toLowerCase().replace(/\s+/g,''),role:$('#acRole').value.trim()||'Bạn',pers:$('#acPers').value.trim(),ava:n[0],grad:'linear-gradient(135deg,#a8dadc,#457b9d)',minLv:0,unlocked:true,nickByMe:'',note:'Online',unread:0});save();$('#mAddC').classList.remove('on');renderInbox();};
-
-function openSettings(){
-  $('#fKey').value=S.key;$('#fModel').value=S.model;$('#fRpModel').value=S.rpModel||'';$('#fThink').value=S.think||'minimal';
-  $('#fSound').checked=!!S.sound;$('#fReal').checked=!!S.real;$('#fManual').checked=!!S.manualSend;$('#fPop').checked=!!S.popups;
-  $('#fAiImg').checked=!!S.aiImages;$('#fAiVoice').checked=!!S.aiVoice;$('#fAiCall').checked=!!S.aiCall;$('#fAiSticker').checked=!!S.aiSticker;
-  $('#fAutoDiary').checked=!!S.autoDiary;$('#fSleepSched').checked=!!S.sleepSchedule;$('#fHimRecall').checked=!!S.himRecall;$('#fLv').value=String(S.lvOverride);
-  $('#dmLight').classList.toggle('on',!S.darkMode);$('#dmDark').classList.toggle('on',!!S.darkMode);
-  $('#welcome').style.display=S.key?'none':'block';$('#testRes').textContent='';$('#mSet').classList.add('on');
+/* ---------- CÀI ĐẶT + QUẢN LÝ KEY ---------- */
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+function keyStatus(k){
+  if(k.dead)return {cls:'bad',txt:'✕ '+k.dead};
+  const now=Date.now(),c=k.cd[S.model||'gemini-2.5-flash-lite']||0;
+  if(c>now)return {cls:'wait',txt:'⏳ nghỉ đến '+fmtClock(c)};
+  return {cls:'ok',txt:'✓ sẵn sàng · '+(k.n||0)+' lượt'};
 }
-$('#bInbSet').onclick=openSettings;$('#profSetBtn').onclick=openSettings;
-$('#dmLight').onclick=()=>{S.darkMode=false;applyLook();openSettings();save();};$('#dmDark').onclick=()=>{S.darkMode=true;applyLook();openSettings();save();};
+function renderKeyList(){
+  const box=$('#keyList');box.innerHTML='';
+  if(!KEYS.length){box.innerHTML='<small>Chưa có key nào. Dán key bên dưới rồi bấm “＋ Thêm key”.</small>';return;}
+  KEYS.forEach((k,i)=>{
+    const st=keyStatus(k),d=document.createElement('div');d.className='keyrow';
+    d.innerHTML=`<b>#${i+1}</b><code>${esc(maskKey(k.k))}</code><span class="kst ${st.cls}">${esc(st.txt)}</span><button class="btn ghost kt">Thử</button><button class="btn ghost kx">✕</button>`;
+    d.querySelector('.kt').onclick=async()=>{$('#testRes').textContent='Đang thử key #'+(i+1)+'…';const r=await pingKey(k);$('#testRes').textContent='Key #'+(i+1)+': '+r;renderKeyList();};
+    d.querySelector('.kx').onclick=()=>{if(!confirm('Xóa key #'+(i+1)+'?'))return;KEYS.splice(i,1);STICKY=0;keysSave();renderKeyList();};
+    box.appendChild(d);
+  });
+}
+async function pingKey(k){
+  const model=S.model||'gemini-2.5-flash-lite';k.dead='';delete k.cd[model];
+  for(const {x:tc} of thinkConfigs(model,S.think||'minimal')){
+    const gc={maxOutputTokens:30};if(tc)gc.thinkingConfig=tc;
+    try{const t0=performance.now();await callApi(model,{contents:[{role:'user',parts:[{text:'Trả lời đúng 1 từ: ok'}]}],generationConfig:gc},{only:k,timeout:45000});keysSave();return '✓ '+((performance.now()-t0)/1000).toFixed(1)+'s ('+model+')';}
+    catch(e){if(e.kind==='other'&&e.status===400&&/think|budget/i.test(e.message))continue;keysSave();return '✕ '+(e.kind==='quota'?(e.why||'hết quota'):e.message).slice(0,70);}
+  }
+  return '✕ lỗi';
+}
+function fillSettings(){
+  $('#fModel').value=S.model||'';$('#fRpModel').value=S.rpModel||'';$('#fFbModel').value=S.fbModel||'';$('#fSlow').value=S.slowSec||25;$('#fImgModel').value=S.imgModel||'';
+  $('#fThink').value=S.think||'minimal';$('#fLv').value=String(S.lvOverride??-1);
+  [['fSound','sound'],['fReal','real'],['fManual','manualSend'],['fPop','popups'],['fAiImg','aiImages'],['fAiVoice','aiVoice'],['fAiCall','aiCall'],['fAiSticker','aiSticker'],['fAutoDiary','autoDiary'],['fSleepSched','sleepSchedule'],['fHimRecall','himRecall'],['fProactive','proactive']].forEach(([id,k])=>{$('#'+id).checked=!!S[k];});
+  $('#fKeyAdd').value='';$('#testRes').textContent='';renderKeyList();
+}
+function openSettings(){fillSettings();$('#welcome').style.display=hasKey()?'none':'block';$('#mSet').classList.add('on');}
+$('#profSetBtn').onclick=openSettings;$('#bInbSet').onclick=openSettings;
+$('#bKeyAdd').onclick=()=>{const r=addKeys($('#fKeyAdd').value);$('#fKeyAdd').value='';renderKeyList();toast(r.n?('Đã thêm '+r.n+' key'+(r.dup?(' · '+r.dup+' trùng'):'')):(r.bad?'Key phải bắt đầu bằng AIza…':'Key này có rồi'));if(r.n&&!S.introDone)$('#welcome').style.display='none';};
+$('#bTest').onclick=async()=>{
+  const res=$('#testRes');if(!KEYS.length){res.textContent='Chưa có key';return;}
+  res.style.whiteSpace='pre-line';res.textContent='Đang thử…';const out=[];
+  for(let i=0;i<KEYS.length;i++){out.push('#'+(i+1)+' '+await pingKey(KEYS[i]));res.textContent=out.join('\n')+'\n…';}
+  res.textContent=out.join('\n');renderKeyList();
+};
+$('#bKeyRevive').onclick=()=>{KEYS.forEach(k=>{k.cd={};k.dead='';});keysSave();renderKeyList();toast('Đã bỏ trạng thái nghỉ của mọi key');};
+$('#bKeyExp').onclick=()=>{if(!KEYS.length)return toast('Chưa có key');dl('gemini-keys.txt',KEYS.map(k=>k.k).join('\n'),'text/plain');};
+$('#bKeyImp').onclick=()=>$('#fKeyImp').click();
+$('#fKeyImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=addKeys(await f.text());renderKeyList();toast('Nhập '+r.n+' key mới');};
+$('#bSave').onclick=()=>{
+  S.model=$('#fModel').value.trim()||'gemini-2.5-flash-lite';S.rpModel=$('#fRpModel').value.trim();S.fbModel=$('#fFbModel').value.trim()||'gemini-2.5-flash-lite';
+  S.slowSec=clamp(parseInt($('#fSlow').value)||25,8,90);S.imgModel=$('#fImgModel').value.trim();S.think=$('#fThink').value;S.lvOverride=parseInt($('#fLv').value);
+  [['fSound','sound'],['fReal','real'],['fManual','manualSend'],['fPop','popups'],['fAiImg','aiImages'],['fAiVoice','aiVoice'],['fAiCall','aiCall'],['fAiSticker','aiSticker'],['fAutoDiary','autoDiary'],['fSleepSched','sleepSchedule'],['fHimRecall','himRecall'],['fProactive','proactive']].forEach(([id,k])=>{S[k]=$('#'+id).checked;});
+  if($('#fKeyAdd').value.trim())addKeys($('#fKeyAdd').value);
+  save();imgWarned=false;$('#mSet').classList.remove('on');updateChatHeader();updateDoneBtn();toast('Đã lưu cài đặt ✓');startIntro();
+};
+$('#dmLight').onclick=()=>{S.darkMode=false;applyLook();save();};$('#dmDark').onclick=()=>{S.darkMode=true;applyLook();save();};
 $('#bAvaHim').onclick=()=>$('#fAvaHim').click();$('#bAvaMe').onclick=()=>$('#fAvaMe').click();
-$('#fAvaHim').onchange=async e=>{const f=e.target.files[0];if(!f)return;AVA=await pickImage(f,360);await DB.set('avatar',AVA);e.target.value='';updateBadges();toast('Đã đổi avatar Đức Anh');};
-$('#fAvaMe').onchange=async e=>{const f=e.target.files[0];if(!f)return;MY_AVA=await pickImage(f,360);await DB.set('myAvatar',MY_AVA);e.target.value='';updateBadges();if(curView==='vProf')renderProfile('me');toast('Đã đổi avatar của em');};
-function readSettings(){S.key=$('#fKey').value.trim();S.model=$('#fModel').value.trim()||'gemini-2.5-flash-lite';S.rpModel=$('#fRpModel').value.trim();S.think=$('#fThink').value;S.sound=$('#fSound').checked;S.real=$('#fReal').checked;S.manualSend=$('#fManual').checked;S.popups=$('#fPop').checked;S.aiImages=$('#fAiImg').checked;S.aiVoice=$('#fAiVoice').checked;S.aiCall=$('#fAiCall').checked;S.aiSticker=$('#fAiSticker').checked;S.autoDiary=$('#fAutoDiary').checked;S.sleepSchedule=$('#fSleepSched').checked;S.himRecall=$('#fHimRecall').checked;S.lvOverride=parseInt($('#fLv').value,10);}
-$('#bSave').onclick=()=>{readSettings();applyLook();save();$('#mSet').classList.remove('on');checkSlowBurnUnlocks();if(S.key&&!S.introDone)startIntro();};
-$('#bTest').onclick=async()=>{readSettings();if(!S.key){$('#testRes').textContent='Chưa có key';return;}$('#testRes').textContent='Đang thử…';const t0=Date.now();try{await gem([{role:'user',parts:[{text:'chào'}]}],'Trả JSON {"messages":["ok"],"mood":"vui"}');$('#testRes').textContent='✅ Ngon ('+((Date.now()-t0)/1000).toFixed(1)+'s)';}catch(e){$('#testRes').textContent='❌ '+e.message;}};
-$('#bExp').onclick=()=>{const b=new Blob([JSON.stringify(Object.assign({},S,{key:''}),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ig-ducanh-backup.json';a.click();};
-$('#bExpFull').onclick=async()=>{const media=await DB.allMedia();const b=new Blob([JSON.stringify({state:Object.assign({},S,{key:''}),media},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ig-ducanh-FULL.json';a.click();};
+$('#fAvaHim').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;AVA=await pickImage(f,420);await DB.set('avatar',AVA);goView(curView);toast('Đã đổi avatar Đức Anh');};
+$('#fAvaMe').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;MY_AVA=await pickImage(f,420);await DB.set('myAvatar',MY_AVA);goView(curView);toast('Đã đổi avatar của em');};
+$('#bExp').onclick=()=>dl('ig-ducanh-'+todayKey()+'.json',JSON.stringify({app:'hd-ig',v:2,state:S}));
+$('#bExpFull').onclick=async()=>{toast('Đang gom ảnh…');const media=await DB.allMedia();dl('ig-ducanh-FULL-'+todayKey()+'.json',JSON.stringify({app:'hd-ig',v:2,state:S,media}));};
 $('#bImp').onclick=()=>$('#fImp').click();
-$('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),st=d.state||d,k=S.key;S=Object.assign(DEF(),st,{key:st.key||k});ensureState();if(d.media)for(const[mk,mv]of Object.entries(d.media)){await DB.set(mk,mv);if(mk==='avatar')AVA=mv;if(mk==='myAvatar')MY_AVA=mv;}await DB.set('state',S);applyLook();goView('vFeed');$('#mSet').classList.remove('on');toast('Đã khôi phục!');}catch(err){toast('Lỗi: '+err.message);}};
-$('#bReset').onclick=async()=>{if(!confirm('Làm lại từ đầu?'))return;const k={key:S.key,model:S.model,rpModel:S.rpModel,darkMode:S.darkMode,chatTheme:S.chatTheme,stickerPacks:S.stickerPacks};S=Object.assign(DEF(),k);ensureState();await DB.set('state',S);$('#mSet').classList.remove('on');if(S.key)startIntro();else goView('vFeed');};
+$('#fImp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text()),st=o.state||o;if(!st||typeof st!=='object'||!Array.isArray(st.msgs))throw 0;
+    st.key='';await DB.set('state',Object.assign(DEF(),st));
+    if(o.media)for(const k of Object.keys(o.media))await DB.set(k,o.media[k]);
+    toast('Đã nhập, đang tải lại…');setTimeout(()=>location.reload(),700);}
+  catch(_){toast('File không đúng định dạng');}
+};
+$('#bReset').onclick=async()=>{
+  if(!confirm('Xóa toàn bộ tin nhắn, bài đăng, nhật ký? (API key vẫn được giữ lại)'))return;
+  const keep=KEYS.map(x=>({k:x.k,cd:{},dead:'',n:0}));
+  try{await DB.clear();await DB.set('keys',keep);}catch(e){}
+  location.reload();
+};
 
-function startIntro(){
-  S.introDone=true;S.started=Date.now();addMilestone('Gặp Hoàng Đức Anh tại tiệc độc thân Trần Gia Huy');
-  addMsg('s','Tiệc độc thân Trần Gia Huy. Đức Anh qua làm quen xin số và IG nhưng bị em từ chối thẳng mặt trước cả hội bạn. Về tới Tây Hồ, hắn moi được IG từ vợ Huy, bấm Yêu cầu theo dõi (@ducanh.hoang) và nhắn DM trước…',{kind:'scene'},'duong');
-  S.lastProactive=Date.now();save();S.activeCid='duong';goView('chatView');
-  queueTurn('Em vừa từ chối cho số và IG ở tiệc độc thân Gia Huy. Anh tìm ra IG @'+S.userHandle+' qua Mai Anh, vừa gửi Follow Request (em chưa duyệt) và nhắn DM ĐẦU TIÊN. Đúng chất Hoàng Đức Anh: hơi cay cú + mặt dày giữ giá, 1-2 tin ngắn.',true,'duong');
+/* ---------- NỀN ĐOẠN CHAT ---------- */
+const BG_PRESETS=[['Hồng kẹo','linear-gradient(160deg,#ffd1dc,#ffb6c9 55%,#e0c3fc)'],['Đêm Tây Hồ','linear-gradient(160deg,#141e30,#243b55)'],['Matcha','linear-gradient(160deg,#d4fc79,#96e6a1)'],['Hoàng hôn','linear-gradient(160deg,#ff9a8b,#ff6a88 50%,#ff99ac)'],['Cà phê sữa','linear-gradient(160deg,#e6cfae,#b88a5a)'],['Biển sương','linear-gradient(160deg,#a1c4fd,#c2e9fb)']];
+function bgFor(cid){const b=S.chatBgs||{};return b[cid]||b.all||null;}
+async function applyChatBg(){
+  const m=$('#msgs'),cid=S.activeCid,b=bgFor(cid);let layer='';
+  if(b){if(b.mediaId){const u=await getMedia(b.mediaId);if(u)layer='url("'+u+'")';}else if(b.grad)layer=b.grad;}
+  if(cid!==S.activeCid)return;
+  if(!layer){m.style.backgroundImage='';m.classList.remove('has-bg');return;}
+  const dim=b.dim==null?0.12:b.dim;
+  m.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),${layer}`;
+  m.style.backgroundSize='cover';m.style.backgroundPosition='center';m.classList.add('has-bg');
 }
-function checkSlowBurnUnlocks(){const lv=level();let ch=false;(S.contacts||[]).forEach(c=>{if(!c.unlocked&&lv>=c.minLv){c.unlocked=true;ch=true;toast('🔓 @'+c.handle+' đã nhắn tin!');if(S.key&&!chatMsgs(c.id).length)queueTurn('Nhắn tin DM đầu tiên tự nhiên.',true,c.id);}});if(ch)save();}
-function maybeProactive(){if(!S.introDone||!S.key||running)return;const st=statusNow();if(S.sleepSchedule&&st.k==='sleep')return;const real=S.msgs.filter(m=>m.from!=='s'&&!m.deleted),last=real[real.length-1];if(!last)return;const gap=Date.now()-last.ts,M=60000;if(gap<(st.busy?75*M:30*M)||Date.now()-S.lastProactive<25*M)return;S.lastProactive=Date.now();save();queueTurn('Đã trôi qua '+Math.round(gap/M)+' phút. Chủ động nhắn tiếp tự nhiên. '+buildNarrativeAnchor(new Date()),true,'duong');}
-setInterval(()=>{if(document.visibilityState==='visible'){maybeProactive();updateBadges();}},25000);
+function bgKey(){return $('#bgAll').checked?'all':S.activeCid;}
+function renderBgUi(){
+  const g=$('#bgPresets');g.innerHTML='';const cur=bgFor(S.activeCid);
+  BG_PRESETS.forEach(([n,gr])=>{const b=document.createElement('button');b.className='bg-sw'+(cur&&cur.grad===gr?' on':'');b.style.background=gr;b.title=n;b.onclick=()=>{S.chatBgs[bgKey()]={grad:gr,dim:cur&&cur.dim!=null?cur.dim:0};if(bgKey()==='all')delete S.chatBgs[S.activeCid];save();applyChatBg();renderBgUi();};g.appendChild(b);});
+  const d=cur&&cur.dim!=null?cur.dim:0.12;$('#bgDim').value=Math.round(d*100);$('#bgDimV').textContent=Math.round(d*100);
+}
+$('#bChatInfo').addEventListener('click',renderBgUi);
+$('#bChatBg').onclick=()=>{$('#bChatInfo').click();setTimeout(()=>$('#bgSection').scrollIntoView({block:'center'}),60);};
+$('#bgPick').onclick=()=>$('#fBg').click();
+$('#fBg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const data=await pickImage(f,1400),id='bg_'+uid();await putMedia(id,data);S.chatBgs[bgKey()]={mediaId:id,dim:0.12};if(bgKey()==='all')delete S.chatBgs[S.activeCid];save();applyChatBg();renderBgUi();toast('Đã đổi nền chat 🖼️');};
+$('#bgClear').onclick=()=>{delete S.chatBgs[S.activeCid];if($('#bgAll').checked)delete S.chatBgs.all;save();applyChatBg();renderBgUi();toast('Đã bỏ nền');};
+$('#bgDim').oninput=()=>{const v=+$('#bgDim').value/100;$('#bgDimV').textContent=$('#bgDim').value;const k=S.chatBgs[S.activeCid]?S.activeCid:(S.chatBgs.all?'all':null);if(k){S.chatBgs[k].dim=v;applyChatBg();}};
+$('#bgDim').onchange=save;
 
-function fitViewport(){const vv=window.visualViewport;$('#shell').style.height=(vv?vv.height:window.innerHeight)+'px';window.scrollTo(0,0);if(curView==='chatView')scrollEnd();}
-if(window.visualViewport)window.visualViewport.addEventListener('resize',fitViewport);window.addEventListener('resize',fitViewport);
+/* ---------- GHI CHÚ, THÊM LIÊN HỆ ---------- */
+$('#myNoteSave').onclick=()=>{S.myNote=$('#myNoteInp').value.trim();if(S.myNote)chatEvents('duong').push('Em vừa đặt ghi chú IG: "'+S.myNote+'"');save();$('#mMyNote').classList.remove('on');renderInbox();};
+$('#myNoteClr').onclick=()=>{S.myNote='';save();$('#mMyNote').classList.remove('on');renderInbox();};
+$('#bAddC').onclick=()=>{$('#acName').value='';$('#acRole').value='';$('#acPers').value='';$('#mAddC').classList.add('on');};
+$('#acCreate').onclick=()=>{const n=$('#acName').value.trim();if(!n)return;const h=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||('user'+uid());
+  const c={id:'c_'+uid(),name:n,handle:h,role:$('#acRole').value.trim()||'Bạn bè',pers:$('#acPers').value.trim(),ava:n[0].toUpperCase(),grad:'linear-gradient(135deg,#a18cd1,#fbc2eb)',minLv:0,unlocked:true,nickByMe:'',note:'',unread:0};
+  S.contacts.push(c);save();$('#mAddC').classList.remove('on');renderInbox();toast('Đã thêm '+n);};
 
+/* ---------- MỞ KHÓA LIÊN HỆ, MỞ ĐẦU, CHỦ ĐỘNG ---------- */
+const OPENERS={giahuy:'Ê, nghe nói thằng Đức Anh đang tò mò về em đấy. Hôm qua ở chỗ anh em có ghé không? =))',haidang:'Chào em, anh là Đăng bên showroom Long Biên. Sếp hay nhắc em lắm 😄',giaminh:'Chị ơi em là Minh, em họ anh Đức Anh. Anh em dạo này cứ cười một mình, chị làm gì ảnh vậy 😭',dinhbach:'Em ơi, thay mặt anh em đi bar xin lỗi trước vì thằng Đức Anh hay bùng kèo nhé =))',minhquan:'Chào em. Quân đây, bạn thân Đức Anh. Cần gì cứ nhắn nhé.',khanhlinh:'Chào em. Chị là Linh. Chắc em cũng nghe qua về chị rồi nhỉ?',baotram:'Chào em nha, chị là Trâm. Em là người đang nhắn tin với anh Đức Anh đúng không?',thuhang:'Chào con, cô là mẹ của Đức Anh. Nghe nó kể về con nhiều lắm.',quocthinh:'Chào cháu. Bác là bố Đức Anh. Cuối tuần rảnh thì ghé nhà uống trà nhé.'};
+function checkUnlocks(){
+  const lv=level();let ch=false;
+  (S.contacts||[]).forEach(c=>{if(!c.unlocked&&lv>=c.minLv){c.unlocked=true;ch=true;if(OPENERS[c.id]&&!chatMsgs(c.id).length){chatMsgs(c.id).push({id:uid(),from:'a',text:OPENERS[c.id],ts:Date.now()});c.unread=(c.unread||0)+1;}toast('💬 '+c.name+' vừa nhắn tin cho em');}});
+  if(ch){save();updateBadges();if(curView==='vInbox')renderInbox();}
+}
+function startIntro(){
+  if(S.introDone||!hasKey())return;S.introDone=true;save();
+  queueTurn('Đây là lần đầu anh nhắn DM cho em: anh vừa lấy được IG của em (sau khi em từ chối cho số ở tiệc), đã gửi follow request vì tài khoản em private. Nhắn mở lời 1-2 câu ngông nhưng duyên, không biết gì thêm về em.',false,'duong');
+}
+function proactiveCheck(){
+  if(!S.proactive||!hasKey()||!S.introDone||running||document.hidden)return;
+  const now=Date.now();if(now-(S.lastProactive||0)<3*3600e3)return;
+  const real=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted),last=real[real.length-1];
+  if(!last||now-last.ts<90*60e3)return;if(last.from==='a'&&now-last.ts<6*3600e3)return;
+  if(statusNow().k==='sleep')return;
+  S.lastProactive=now;save();queueTurn('Chủ động nhắn tiếp 1-2 câu tự nhiên. '+buildNarrativeAnchor(new Date()),true,'duong');
+}
+setInterval(()=>{checkUnlocks();proactiveCheck();},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){S.lastVisit=Date.now();save();}else setTimeout(proactiveCheck,1500);});
+
+/* ---------- KHỞI ĐỘNG ---------- */
 (async()=>{
-  await load();try{navigator.storage?.persist?.();}catch(e){}
-  applyLook();goView('vFeed');fitViewport();
-  if(!S.key)openSettings();else if(!S.introDone)startIntro();else checkSlowBurnUnlocks();
+  try{await load();}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  applyLook();goView('vFeed');checkUnlocks();updateDoneBtn();
+  if(!hasKey())openSettings();else{startIntro();setTimeout(proactiveCheck,4000);}
+  S.lastVisit=Date.now();
 })();
 })();
+
 </script>
 </body>
 </html>
