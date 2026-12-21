@@ -308,6 +308,16 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
 .img-desc{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.58);color:#fff;font-size:11.5px;padding:5px 9px;border-radius:10px;line-height:1.3;pointer-events:none}
 .card .desc{font-size:12px;color:var(--sub);padding:2px 4px 4px;line-height:1.35}
 .b.hid{cursor:pointer;font-size:13px;color:var(--sub);background:var(--surface2) !important;border:1px dashed var(--dash)}
+#lifeScene{padding:6px 14px;font-size:12.5px;color:var(--sub);background:var(--bg2);border-bottom:1px solid var(--line)}
+#lifeLog{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px}
+.lf-b{margin:0 0 12px;padding:10px 12px;border-radius:14px;max-width:760px;margin-left:auto;margin-right:auto}
+.lf-a{background:var(--surface2)}.lf-u{background:var(--accent-soft)}
+.lf-who{font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:3px}
+.lf-t{font-size:15px;line-height:1.55}.lf-t p{margin:0 0 8px}
+.lf-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.lf-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.lf-act button,.lf-err button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:3px 9px;font-size:12px}
+.lf-empty{color:var(--sub);font-size:14px;line-height:1.55;padding:20px 6px}.lf-typing{color:var(--sub)}.lf-err{background:rgba(237,73,86,.12);font-size:13.5px}
+#lifeIn{flex:1;resize:none;border:0;background:var(--inp);color:var(--ink);border-radius:18px;padding:9px 13px;font:inherit;max-height:130px}
 </style>
 </head>
 <body class="mode-light" data-theme="default">
@@ -416,12 +426,24 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
     <div id="emo"><div class="etabs"><button id="tEmo" class="on">Emoji</button><button id="tStk">Sticker</button></div><div id="stkPacks"></div><div class="egrid" id="egrid"></div></div>
   </section>
 
+  <section class="view" id="vLife">
+    <div class="topbar">
+      <button class="tbtn" id="lifeBack"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">Cuộc sống của em</div><div id="lifeClock" style="font-size:12px;color:var(--sub)"></div></div>
+      <button class="tbtn" id="lifeSet" title="Cảnh, NPC, trí nhớ"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div id="lifeScene"></div>
+    <div id="lifeLog"></div>
+    <div class="composer"><textarea id="lifeIn" rows="1" placeholder="Em làm gì / nói gì? (vd: Tôi chộp lấy chìa khoá, bước ra nhà xe…)"></textarea><button id="lifeHelp" class="btn ghost" title="Lệnh" style="padding:6px 10px">?</button><button id="lifeCont" class="btn ghost" title="Để cảnh tự diễn tiến" style="padding:6px 10px">▶</button><button id="lifeSend" style="font-weight:700;color:var(--accent);background:none;border:0;padding:6px 8px">Gửi</button></div>
+  </section>
+
   <!-- BOTTOM NAV -->
   <nav class="botnav" id="botNav">
     <button class="navbtn on" data-nav="vFeed"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
     <button class="navbtn" data-nav="vSearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     <button class="navbtn" id="navPost"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></button>
     <button class="navbtn" data-nav="vInbox"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><b class="dot-badge" id="navDmBadge"></b></button>
+    <button class="navbtn" data-nav="vLife" title="Cuộc sống của em"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
     <button class="navbtn" data-nav="vProf"><div class="nav-ava" id="navMyAva">M</div></button>
   </nav>
 </div>
@@ -488,6 +510,16 @@ body.sel-mode .mw .row,body.sel-mode .mw .sysnotice{flex:1;min-width:0;pointer-e
   <div class="rowb"><button class="btn" id="bSave">Lưu</button><button class="btn ghost" id="bExp">Xuất JSON</button><button class="btn ghost" id="bExpFull">Sao lưu Đầy đủ</button><button class="btn ghost" id="bImp">Nhập</button><input type="file" id="fImp" accept=".json,application/json" hidden><button class="btn danger" id="bReset">Làm lại</button></div>
 </div></div>
 
+<div class="modal" id="mLife"><div class="sheet">
+  <h3>Cuộc sống của em <button data-close="mLife">✕</button></h3>
+  <label>Địa điểm hiện tại</label><input id="lfLoc"><label>Đang làm</label><input id="lfAct"><label>Đang ở cùng (cách nhau dấu phẩy)</label><input id="lfWho">
+  <label>Độ dài mỗi lượt dẫn truyện</label><select id="lfLen"><option value="short">Ngắn (120–200 từ)</option><option value="mid">Vừa (250–400 từ)</option><option value="long">Dài (450–700 từ)</option></select>
+  <div class="rowb" style="margin-top:8px"><button class="btn" id="lfSave">Lưu</button><button class="btn danger" id="lfClear">Xoá cuộc sống RP</button></div>
+  <label>Tóm tắt truyện (tự cập nhật, em sửa được)</label><textarea id="lfSum" style="min-height:90px"></textarea>
+  <label>NPC</label><div id="lfNpcs"></div>
+  <div class="rowb"><input id="lfNpcName" placeholder="Tên (vd Mai Anh)" style="flex:1"><input id="lfNpcDesc" placeholder="Mô tả ngắn" style="flex:2"><button class="btn ghost" id="lfNpcAdd">＋</button></div>
+  <label>Trí nhớ của cuộc sống RP (anh tự ghi, không đưa cho Đức Anh)</label><div id="lfMem"></div>
+</div></div>
 <div class="modal" id="mChatInfo"><div class="sheet">
   <h3>Chi tiết đoạn chat <button data-close="mChatInfo">✕</button></h3>
   <label>Chủ đề đoạn chat (Instagram Theme)</label><div class="themes-grid" id="themeGrid"></div>
@@ -658,7 +690,7 @@ const DEF=()=>({
   lastProactive:0,userMsgCount:0,introDone:false,lvOverride:-1,activeCid:'duong',mode:'chat',
   myNickByHim:'',myNote:'',pinned:{},milestones:[],
   env:{loc:'Căn hộ Tây Hồ',weather:'Mát mẻ',event:'',rpClock:''},
-  daily:{day:'',workMood:'',note:''},lastVisit:Date.now(),clock:{off:0,paused:false,pausedAt:0},catchMode:'pause',catchHours:6,
+  daily:{day:'',workMood:'',note:''},lastVisit:Date.now(),clock:{off:0,paused:false,pausedAt:0},life:{msgs:[],npcs:[],mem:[],summary:'',scene:{loc:'',act:'',who:[]},len:'mid'},catchMode:'pause',catchHours:6,
   contacts:BASE_CONTACTS(),chats:{},posts:[],stories:[],acts:[
     {id:'act_req',type:'follow_req',from:'duong',ts:Date.now()-180000,text:'ducanh.hoang đã yêu cầu theo dõi bạn.'}
   ]
@@ -730,13 +762,14 @@ let curView='vFeed',profTarget='me',inboxTab='prim',curPostId=null,replacePostId
 function goView(id){
   curView=id;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
-  $('#botNav').classList.toggle('hide',id==='chatView');
+  $('#botNav').classList.toggle('hide',id==='chatView'||id==='vLife');
   document.querySelectorAll('.navbtn[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
   if(id==='vFeed') renderFeed();
   if(id==='vInbox') renderInbox();
   if(id==='vAct') renderActivity();
   if(id==='vProf') renderProfile(profTarget);
   if(id==='vSearch') renderSearch();
+  if(id==='vLife') renderLife();
   if(id==='chatView'){updateChatHeader();renderAll();applyChatBg();}
   updateBadges();
 }
@@ -1444,7 +1477,7 @@ async function gem(contents,system,customSchema,opts){
       if(!/gemini-3/i.test(model)){gc.temperature=isRP?1.05:1.0;gc.topP=0.95;}
       if(tc)gc.thinkingConfig=tc;
       try{
-        const j=await callApi(model,{systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:sys},{timeout:(opts&&opts.slow)?90000:(mi===0?Math.max(8,+S.slowSec||25)*1000:35000)});
+        const j=await callApi(model,{systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc,safetySettings:sys},{timeout:(opts&&opts.slow)?90000:(opts&&opts.tmo&&mi===0)?opts.tmo:(mi===0?Math.max(8,+S.slowSec||25)*1000:35000)});
         const txt=(j?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
         if(!txt){const fr=j?.candidates?.[0]?.finishReason;const er=new Error(fr&&fr!=='STOP'?'Gemini chặn/cắt tin ('+fr+')':'Gemini trả rỗng');er.kind='empty';throw er;}
         THINK_MEMO[model]=ti;if(LAST)LAST.fb=mi>0;typingNote();
@@ -1636,7 +1669,7 @@ $('#clkSet').onclick=()=>{const v=$('#clkPick').value;if(!v){toast('Chọn ngày
 function updateClockUi(){const e=$('#clkNow');if(e)e.textContent='🕰️ '+fmtWorld(wNow())+(S.clock&&S.clock.paused?' · ⏸ đang tạm dừng':'');const p=$('#clkPause');if(p)p.textContent=(S.clock&&S.clock.paused)?'▶ Tiếp tục':'⏸ Tạm dừng';}
 $('#btnNextMorning').onclick=()=>{const d=new Date(wNow());if(d.getHours()>=6)d.setDate(d.getDate()+1);d.setHours(7,30,0,0);const ms=d.getTime()-wNow();if(ms>0)doSkip(ms,'tới sáng hôm sau (7h30)');};
 $('#mChat').onclick=()=>{if(S.mode!=='chat'){S.mode='chat';addMsg('s','💬 Chuyển về DM',{kind:'notice'},'duong');updateChatHeader();save();}};
-$('#mRp').onclick=()=>{if(S.mode!=='rp'){S.mode='rp';addMsg('s','🎬 Chuyển sang RP Gặp mặt ('+S.env.loc+')',{kind:'notice'},'duong');updateChatHeader();save();}};
+$('#mRp').onclick=()=>{S.mode='chat';save();goView('vLife');toast('Gặp mặt nằm trong “Cuộc sống” nha — anh sẽ tự xuất hiện hoặc em kể là anh có mặt');return;if(S.mode!=='rp'){S.mode='rp';addMsg('s','🎬 Chuyển sang RP Gặp mặt ('+S.env.loc+')',{kind:'notice'},'duong');updateChatHeader();save();}};
 $('#bEnv').onclick=()=>{const lc=$('#locChips');lc.innerHTML='';['Căn hộ Tây Hồ','Showroom Long Biên','Quán cà phê phố cổ','Hồ Tây','Ở cạnh Đức Anh'].forEach(x=>{const b=document.createElement('button');b.textContent=x;if(S.env.loc===x)b.classList.add('on');b.onclick=()=>{S.env.loc=x;$('#bEnv').click();};lc.appendChild(b);});const wc=$('#wthChips');wc.innerHTML='';['☀️ Nắng đẹp','🌤️ Mát mẻ','🌧️ Mưa rào','🌙 Đêm gió mát'].forEach(x=>{const b=document.createElement('button');b.textContent=x;if(S.env.weather===x)b.classList.add('on');b.onclick=()=>{S.env.weather=x;$('#bEnv').click();};wc.appendChild(b);});$('#envClock').value=S.env.rpClock||'';$('#envEv').value=S.env.event||'';$('#mEnv').classList.add('on');};
 $('#envRand').onclick=()=>{S.env.event='Trời Hà Nội bất chợt đổ mưa rào.';$('#envEv').value=S.env.event;};
 $('#envSave').onclick=()=>{S.env.rpClock=$('#envClock').value.trim();S.env.event=$('#envEv').value.trim();save();updateChatHeader();$('#mEnv').classList.remove('on');};
@@ -1663,6 +1696,152 @@ function pickImage(file,max){return new Promise((res,rej)=>{const fr=new FileRea
 function showMemTab(w){['Diary','Mem','Log'].forEach(t=>{$('#tab'+t).classList.toggle('on',t===w);$('#pane'+t).style.display=t===w?'block':'none';});if(w==='Diary')renderDiary();if(w==='Mem'){const b=$('#memList');b.innerHTML='';S.mem.slice().reverse().forEach(m=>{const d=document.createElement('div');d.className='mem';d.innerHTML=`<span>${esc(m.text)}</span><button class="me">✎</button><button class="mx">✕</button>`;d.querySelector('.mx').onclick=()=>{S.mem=S.mem.filter(x=>x.id!==m.id);save();showMemTab('Mem');};d.querySelector('.me').onclick=()=>{const v=prompt('Sửa ký ức:',m.text);if(v!==null&&v.trim()){m.text=v.trim().slice(0,200);m.src='';save();showMemTab('Mem');}};b.appendChild(d);});}if(w==='Log'){const box=$('#logBody');box.innerHTML='<div id="slowSub"></div>';renderSlowProf($('#slowSub'));}}
 $('#bMem').onclick=()=>{showMemTab('Diary');$('#mMem').classList.add('on');};$('#tabDiary').onclick=()=>showMemTab('Diary');$('#tabMem').onclick=()=>showMemTab('Mem');$('#tabLog').onclick=()=>showMemTab('Log');
 $('#bSyncDiary').onclick=()=>syncDiaryNow(false);$('#bAddDiary').onclick=()=>{$('#diaryAddBox').style.display='block';};$('#dCancelManual').onclick=()=>{$('#diaryAddBox').style.display='none';};
+/* ---------- CUỘC SỐNG CỦA EM (RP song song với DM) ---------- */
+const LIFE_SCHEMA={type:'OBJECT',properties:{
+  narration:{type:'STRING',description:'Đoạn dẫn truyện tiếp nối, tiếng Việt, văn xuôi. KHÔNG viết lời/suy nghĩ/cảm xúc/hành động tự nguyện của Miên Miên.'},
+  minutes_passed:{type:'INTEGER',description:'Số phút đã trôi qua trong đoạn này (0 nếu chỉ vài giây). Ước lượng theo hành động.'},
+  location:{type:'STRING',description:'Địa điểm hiện tại của em sau đoạn này'},
+  activity:{type:'STRING',description:'Việc em đang làm, ngắn'},
+  participants:{type:'ARRAY',items:{type:'STRING'},description:'Tên những người đang có mặt cùng em'},
+  new_npcs:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},desc:{type:'STRING'}}}},
+  facts:{type:'ARRAY',items:{type:'STRING'},description:'Sự thật mới đáng nhớ lâu (tên NPC, hẹn, lời hứa, đồ vật quan trọng), mỗi mục 1 câu ngắn'},
+  shared_facts:{type:'ARRAY',items:{type:'STRING'},description:'CHỈ khi Hoàng Đức Anh đang có mặt hoặc chứng kiến: những điều anh vừa biết/trải qua cùng em (1 câu ngắn mỗi mục). Không có anh thì để rỗng.'},
+  npc_notes:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},note:{type:'STRING'}}},description:'Cập nhật trạng thái hiện tại (cảm xúc, mục tiêu, việc đang làm) của NPC hoặc Đức Anh sau đoạn này'}
+},required:['narration','minutes_passed']};
+const LIFE_LEN={short:'khoảng 120-200 từ',mid:'khoảng 250-400 từ',long:'khoảng 450-700 từ'};
+let lifeRun=false,lifeErr='';
+function lifeState(){const L=S.life=S.life||{};L.msgs=L.msgs||[];L.npcs=L.npcs||[];L.mem=L.mem||[];L.scene=L.scene||{loc:'',act:'',who:[]};L.len=L.len||'mid';return L;}
+function anhPersona(){return sysPrompt('duong').split('\n').filter(l=>/^Nhập vai \*\*Hoàng Đức Anh|^- Với em|^- Quan hệ|^- Đã biết về em|^- Nhật ký/.test(l)).join('\n');}
+function lifeWithAnh(){const L=S.life;return !!(L&&L.scene&&(L.scene.who||[]).some(w=>/đức anh|ducanh/i.test(w)));}
+function lifeSys(){
+  const L=lifeState(),st=statusNow(),lv=level(),dm=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted).slice(-8).map(m=>(m.from==='u'?'Em: ':'Anh: ')+String(m.text||preview(m)).slice(0,110)).join('\n');
+  return `Bạn là NGƯỜI DẪN TRUYỆN (game master) của một trò chơi nhập vai đời thường, giống chơi RP trên AI Studio. Nhân vật của người chơi: Miên Miên (@${S.userHandle||'mienmien.xx'}), 22 tuổi, sống ở Hà Nội. Mọi chi tiết khác về em chỉ lấy từ những gì người chơi đã viết, đã ghi trong TRÍ NHỚ/TÓM TẮT bên dưới, không tự bịa thêm hồ sơ cho em.
+CÁCH KỂ:
+- Văn xuôi tiếng Việt, ngôi thứ ba. Gọi nhân vật của người chơi là "em" hoặc "Miên Miên" (dùng cả hai tự nhiên, không lặp máy móc). Người chơi có thể viết "tôi"/"em" — bạn vẫn kể ngôi ba.
+- Nhịp: hành động → chi tiết giác quan (âm thanh, mùi, ánh sáng, thời tiết) → lời thoại NPC trong ngoặc kép.
+- TUYỆT ĐỐI KHÔNG GODMODING: không viết lời thoại, suy nghĩ, cảm xúc, biểu cảm, hành động tự nguyện hay quyết định của Miên Miên. Chỉ tả thế giới, hệ quả hành động của em, và người khác.
+- Dừng đúng lúc cần em phản ứng. Không liệt kê lựa chọn A/B/C, không hỏi "em muốn làm gì tiếp".
+- Độ dài mỗi lượt: ${LIFE_LEN[L.len]||LIFE_LEN.mid}.
+THẾ GIỚI SỐNG (không phải thế giới chỉ xoay quanh em):
+- Mỗi NPC có cuộc đời, cảm xúc, mục tiêu và tính cách riêng; họ CHỦ ĐỘNG theo tính cách: tự nhắn/gọi em, tự tìm gặp, rủ rê, giận dỗi, bận việc, từ chối, nói điều em không muốn nghe. Không biến ai thành người chỉ đứng chờ phục vụ em.
+- Sự kiện xảy ra tự nhiên, có lý do và hậu quả, không spam drama, không ép em vào tình huống. Tin nhắn/cuộc gọi của NPC cứ viết thẳng vào truyện (vd điện thoại rung, tên người gọi, nội dung).
+- Người chơi nhắc tên mới (vd Mai Anh) thì tạo NPC đó, khai new_npcs với mô tả ngắn, về sau nhất quán. Sau mỗi đoạn, cập nhật npc_notes (họ đang cảm thấy gì, định làm gì).
+- Thời gian trôi theo hành động thật (vài giây đến vài chục phút), khai minutes_passed hợp lý. Người chơi tự bảo tua/chuyển cảnh thì làm đúng, không viết em đã làm gì trong lúc bỏ qua.
+- Giữ địa điểm cho tới khi có hành động di chuyển hợp lý. Không để ai xuất hiện/biến mất vô lý.
+LỆNH CỦA NGƯỜI CHƠI: tin bắt đầu bằng "[OOC]" là chỉ dẫn ngoài vai cho bạn (đổi hướng, sửa chi tiết, hỏi ngoài truyện): làm theo rồi viết tiếp truyện; nếu là câu hỏi thì mở đầu narration bằng một dòng "(OOC: …trả lời ngắn)". Tin bắt đầu bằng "[LỆNH]" là yêu cầu bỏ qua thời gian / chuyển cảnh.
+HOÀNG ĐỨC ANH:
+- Anh là người thật, có cuộc sống riêng (showroom, bạn bè, gia đình), đang nhắn tin riêng với em. Anh có thể TỰ XUẤT HIỆN (nhắn, gọi, đến tìm) khi hợp lý: đã hẹn, hoặc anh biết em ở đâu (em kể trong DM, đăng story/bài định vị, ai đó nói), đủ thân theo cấp quan hệ, đúng giờ anh rảnh và hợp tính ngông nhưng không bám đuôi/theo dõi. Cấp 0-3: không tự ý đến nhà em khi chưa hẹn; không sến.
+- Anh đang: ${st.label} (${st.place}). Cấp quan hệ: ${lv}. ${lifeWithAnh()?'ANH ĐANG CÓ MẶT trong cảnh.':'Anh hiện KHÔNG có mặt trong cảnh.'}
+- Khi anh xuất hiện/có mặt: thêm "Đức Anh" vào participants; viết lời anh ĐÚNG tính cách trong HỒ SƠ bên dưới; anh chỉ biết những gì trong hồ sơ + những gì chứng kiến trong cảnh (không đọc suy nghĩ em, không biết chuyện em chưa kể). Điền shared_facts cho những gì hai người cùng trải qua. Khi anh rời đi, bỏ "Đức Anh" khỏi participants.
+- Anh không biết chuyện xảy ra khi anh vắng mặt, trừ khi em kể. Không tự bịa tin nhắn DM của anh ngoài tin gần nhất bên dưới.
+HỒ SƠ ĐỨC ANH (giữ nguyên tính cách):
+${anhPersona()}
+TIN NHẮN DM GẦN NHẤT giữa em và anh:
+${dm||'(chưa có)'}
+BỐI CẢNH HIỆN TẠI:
+- Giờ thế giới: ${fmtWorld(wNow())}.
+- Địa điểm: ${L.scene.loc||'(chưa rõ, theo lời người chơi)'} · Đang làm: ${L.scene.act||'(chưa rõ)'} · Có mặt: ${(L.scene.who||[]).join(', ')||'chỉ mình em'}.
+NPC ĐÃ BIẾT:
+${L.npcs.length?L.npcs.map(n=>'- '+n.name+': '+n.desc+(n.note?' | Hiện tại: '+n.note:'')).join('\n'):'(chưa có)'}
+TÓM TẮT TRUYỆN TRƯỚC ĐÓ:
+${L.summary||'(chưa có)'}
+TRÍ NHỚ (sự thật đã xảy ra, không được mâu thuẫn):
+${L.mem.length?L.mem.slice(-100).map(x=>'- '+x.text).join('\n'):'(chưa có)'}`;
+}
+function lifeContents(){
+  const L=lifeState(),h=L.msgs.filter(m=>!m.sum).slice(-24),out=[];
+  h.forEach(m=>{const role=m.role==='u'?'user':'model',t=role==='user'?((m.ooc?'[OOC] ':'')+m.text):JSON.stringify({narration:m.text,minutes_passed:m.mins||0});const last=out[out.length-1];if(last&&last.role===role)last.parts[0].text+='\n'+t;else out.push({role,parts:[{text:t}]});});
+  while(out.length&&out[0].role!=='user')out.shift();
+  return out;
+}
+async function lifeTurn(text,regen,o){
+  o=o||{};
+  if(lifeRun)return;if(!hasKey()){openSettings();return;}
+  const L=lifeState();lifeErr='';
+  if(!regen){if(!text)return;L.msgs.push({id:uid(),role:'u',text,ts:wNow(),ooc:!!o.ooc,force:o.force==null?null:o.force,raw:o.raw||''});}
+  if(!L.msgs.length||L.msgs[L.msgs.length-1].role!=='u')return;
+  lifeRun=true;save();renderLife();
+  try{
+    const r=await gem(lifeContents(),lifeSys(),LIFE_SCHEMA,{isRP:true,tmo:70000});
+    const nar=String(r.narration||'').trim();if(!nar)throw new Error('Gemini trả rỗng');
+    const lu=L.msgs[L.msgs.length-1],mins=(lu&&lu.force!=null)?clamp(lu.force,0,14400):clamp(parseInt(r.minutes_passed)||0,0,720);if(mins>0)clockAdvance(mins*60e3);
+    L.msgs.push({id:uid(),role:'a',text:nar,ts:wNow(),mins});
+    if(r.location)L.scene.loc=String(r.location).slice(0,60);if(r.activity)L.scene.act=String(r.activity).slice(0,80);
+    if(Array.isArray(r.participants))L.scene.who=r.participants.map(x=>String(x).slice(0,30)).filter(Boolean).slice(0,8);
+    (r.new_npcs||[]).forEach(n=>{const nm=String(n&&n.name||'').trim().slice(0,30);if(nm&&!L.npcs.some(x=>x.name.toLowerCase()===nm.toLowerCase()))L.npcs.push({id:uid(),name:nm,desc:String(n.desc||'').slice(0,160)});});
+    (r.facts||[]).forEach(f=>{f=String(f||'').trim().slice(0,160);if(f&&!L.mem.some(x=>x.text.toLowerCase()===f.toLowerCase()))L.mem.push({id:uid(),text:f,ts:wNow()});});
+    (r.npc_notes||[]).forEach(n=>{const nm=String(n&&n.name||'').trim().toLowerCase(),o2=L.npcs.find(x=>x.name.toLowerCase()===nm);if(o2)o2.note=String(n.note||'').slice(0,160);});
+    const sf=(r.shared_facts||[]).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean);
+    if(sf.length&&lifeWithAnh()){addMems(sf,'life');try{const dd=ensureDiaryDay(todayKey(wNow()));dd.shared=dd.shared||[];sf.forEach(x=>{if(!dd.shared.includes(x))dd.shared.push(x);});}catch(e){}}
+    if(L.mem.length>150)L.mem=L.mem.slice(-150);
+    try{sfx('in');}catch(e){}
+  }catch(e){lifeErr=String(e.message||e).slice(0,120);}
+  finally{lifeRun=false;save();renderLife();}
+  lifeSummarize();
+}
+async function lifeSummarize(){
+  const L=lifeState(),un=L.msgs.filter(m=>!m.sum),old=un.slice(0,Math.max(0,un.length-24));
+  if(old.length<16||lifeRun||!hasKey())return;
+  try{
+    const log=old.map(m=>(m.role==='u'?'Em: ':'Truyện: ')+m.text).join('\n');
+    const r=await gem([{role:'user',parts:[{text:'TÓM TẮT CŨ:\n'+(L.summary||'(chưa có)')+'\n\nĐOẠN MỚI:\n'+log+'\n\nCập nhật bản tóm tắt: GIỮ MỌI chi tiết cũ quan trọng, bổ sung phần mới theo trình tự thời gian (ai, ở đâu, làm gì, lời hứa/hẹn, cảm xúc, NPC mới và tính cách họ). Tối đa khoảng 2500 chữ.'}]}],'Thư ký tỉ mỉ cho một truyện nhập vai đời thường. Không bịa. Trả JSON.',{type:'OBJECT',properties:{summary:{type:'STRING'}},required:['summary']},{slow:true});
+    if(r&&r.summary){L.summary=String(r.summary).slice(0,7000);old.forEach(m=>{m.sum=true;});save();}
+  }catch(e){}
+}
+const LIFE_HELP='LỆNH trong Cuộc sống:\n\n(OOC: …)  chỉnh hướng truyện/hỏi ngoài vai\n/bỏ qua 2h  (hoặc 30p, 1 ngày) tua đúng thời gian\n/cảnh quán cà phê  chuyển cảnh\n/lưu …  ghi 1 sự thật vào trí nhớ truyện\n/npc Tên: mô tả  thêm NPC\n/kể …  nhắn thẳng cho Đức Anh\n/giờ  xem giờ & cảnh hiện tại\n\nTua/chuyển cảnh em cũng có thể viết bằng lời thường.';
+function lifeParse(t){
+  let m;
+  if(/^\/(?:trợ giúp|tro giup|help|\?)/i.test(t)){alert(LIFE_HELP);return {done:true};}
+  if(m=t.match(/^\/(?:bỏ qua|bo qua|skip|tua)\s+(\d+(?:[.,]\d+)?)\s*(phút|phut|p|giờ|gio|tiếng|tieng|h|g|ngày|ngay|d)?/i)){
+    const n=parseFloat(m[1].replace(',','.')),u=(m[2]||'p').toLowerCase(),mul=/^(h|g|giờ|gio|tiếng|tieng)$/.test(u)?60:/^(ngày|ngay|d)$/.test(u)?1440:1,rest=t.slice(m[0].length).trim();
+    return {text:'[LỆNH] Em chủ động bỏ qua '+m[1]+' '+(m[2]||'phút')+'. Chuyển tới thời điểm mới (giờ thế giới sau khi bỏ qua) và mô tả bối cảnh lúc đó. Không viết em đã làm gì trong lúc bỏ qua.'+(rest?' Ghi chú của em: '+rest:''),force:Math.round(n*mul),raw:t};
+  }
+  if(m=t.match(/^\/(?:cảnh|canh)\s+(.+)/i))return {text:'[LỆNH] Chuyển cảnh tới: '+m[1]+'. Mô tả cảnh mới ngay lúc em tới nơi (tính thời gian di chuyển hợp lý), chưa viết em làm gì tại đó.',raw:t};
+  if(m=t.match(/^\/(?:lưu|luu)\s+(.+)/i)){const L=lifeState();L.mem.push({id:uid(),text:m[1].trim().slice(0,160),ts:wNow()});save();toast('Đã ghi vào trí nhớ truyện ✓');return {done:true};}
+  if(m=t.match(/^\/npc\s+([^:]+):\s*(.+)/i)){const L=lifeState(),nm=m[1].trim().slice(0,30);if(!L.npcs.some(x=>x.name.toLowerCase()===nm.toLowerCase()))L.npcs.push({id:uid(),name:nm,desc:m[2].trim().slice(0,160)});save();toast('Đã thêm NPC '+nm+' ✓');return {done:true};}
+  if(m=t.match(/^\/(?:kể|ke)\s+(.+)/i)){S.activeCid='duong';sendUser({text:m[1].trim()});toast('Đã nhắn cho Đức Anh ✓');return {done:true};}
+  if(/^\/(?:giờ|gio)\b/i.test(t)){const L=lifeState();toast(fmtWorld(wNow())+' · '+(L.scene.loc||'chưa rõ'));return {done:true};}
+  if(/^\(\(.*\)\)$/s.test(t)||/^\(\s*ooc\s*[:：]/i.test(t)){return {text:t.replace(/^\(\(\s*|\s*\)\)$/g,'').replace(/^\(\s*ooc\s*[:：]\s*/i,'').replace(/\)\s*$/,''),ooc:true};}
+  return {text:t};
+}
+function lifeRollback(m){if(m&&m.mins>0&&S.clock){if(S.clock.paused)S.clock.pausedAt-=m.mins*60e3;else S.clock.off-=m.mins*60e3;}}
+function renderLife(){
+  const L=lifeState(),box=$('#lifeLog');if(!box)return;
+  $('#lifeClock').textContent='🕰️ '+fmtWorld(wNow())+(S.clock&&S.clock.paused?' · ⏸':'');
+  $('#lifeScene').textContent='📍 '+(L.scene.loc||'chưa rõ')+' · 🎬 '+(L.scene.act||'—')+' · 👥 '+((L.scene.who||[]).join(', ')||'một mình');
+  box.innerHTML='';
+  if(!L.msgs.length){box.innerHTML='<div class="lf-empty">Đây là cuộc đời của em, chạy song song với tin nhắn của Đức Anh. Viết hành động của em (vd: <i>Tôi chộp lấy chìa khoá trên bàn, thong thả bước ra nhà xe…</i>) rồi gửi, người dẫn truyện sẽ kể tiếp và dừng lại để em quyết định. Họ KHÔNG viết thay lời hay hành động của em. NPC và Đức Anh có cuộc sống riêng, có thể tự tìm em khi hợp lý. Đức Anh không biết chuyện ở đây trừ khi anh có mặt hoặc em kể (📣 hoặc /kể). Gõ /? để xem lệnh.</div>';}
+  L.msgs.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='lf-b '+(m.role==='u'?'lf-u':'lf-a');
+    d.innerHTML=(m.role==='u'?'<div class="lf-who">Em'+(m.ooc?' · ngoài vai (OOC)':'')+'</div>':'<div class="lf-who">Dẫn truyện</div>')+'<div class="lf-t">'+esc(m.text).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')+'</div><div class="lf-meta">'+esc(fmtWorld(m.ts))+(m.mins?' · +'+m.mins+'′':'')+'</div><div class="lf-act"></div>';
+    const act=d.querySelector('.lf-act');
+    const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;act.appendChild(b);};
+    if(m.role==='a'&&i===L.msgs.length-1&&!lifeRun)bt('↻ Viết lại',()=>{lifeRollback(m);L.msgs.pop();lifeTurn(null,true);});
+    if(m.role==='a')bt('📣 Kể cho Đức Anh',()=>{const v=prompt('Em muốn nhắn gì cho Đức Anh về chuyện này? (sửa tuỳ ý)',m.text.replace(/\s+/g,' ').slice(0,160));if(v&&v.trim()){S.activeCid='duong';sendUser({text:v.trim()});toast('Đã nhắn cho Đức Anh ✓');}});
+    bt('✏️',()=>{const v=prompt('Sửa đoạn này:',m.text);if(v!==null&&v.trim()){m.text=v.trim();save();renderLife();}});
+    bt('🗑',()=>{if(confirm('Xoá đoạn này?')){L.msgs.splice(i,1);save();renderLife();}});
+    box.appendChild(d);
+  });
+  if(lifeRun){const t=document.createElement('div');t.className='lf-b lf-a lf-typing';t.textContent='✍️ Đang viết…';box.appendChild(t);}
+  else if(lifeErr||(L.msgs.length&&L.msgs[L.msgs.length-1].role==='u')){const t=document.createElement('div');t.className='lf-b lf-err';t.innerHTML='⚠️ '+esc(lifeErr||'Chưa có phản hồi')+' <button>Thử lại</button>';t.querySelector('button').onclick=()=>lifeTurn(null,true);box.appendChild(t);}
+  box.scrollTop=box.scrollHeight;
+}
+$('#lifeSend').onclick=()=>{const t=$('#lifeIn').value.trim();if(!t||lifeRun)return;$('#lifeIn').value='';$('#lifeIn').style.height='auto';const p=lifeParse(t);if(p.done){renderLife();return;}lifeTurn(p.text,false,p);};
+$('#lifeHelp').onclick=()=>alert(LIFE_HELP);
+$('#lifeIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#lifeSend').click();}});
+$('#lifeIn').addEventListener('input',e=>{const el=e.target;el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px';});
+$('#lifeCont').onclick=()=>{if(!lifeRun)lifeTurn('(Em lặng lẽ quan sát, chưa làm gì thêm — cứ để cảnh diễn tiến tự nhiên.)',false);};
+$('#lifeBack').onclick=()=>goView('vInbox');
+function renderLifeSet(){
+  const L=lifeState();$('#lfLoc').value=L.scene.loc||'';$('#lfAct').value=L.scene.act||'';$('#lfWho').value=(L.scene.who||[]).join(', ');$('#lfLen').value=L.len;$('#lfSum').value=L.summary||'';
+  const nb=$('#lfNpcs');nb.innerHTML='';L.npcs.forEach(n=>{const d=document.createElement('div');d.className='mem';d.innerHTML='<span><b>'+esc(n.name)+'</b>: '+esc(n.desc||'')+'</span><button class="ne">✎</button><button class="nx">✕</button>';d.querySelector('.nx').onclick=()=>{L.npcs=L.npcs.filter(x=>x.id!==n.id);save();renderLifeSet();};d.querySelector('.ne').onclick=()=>{const v=prompt('Mô tả '+n.name+':',n.desc||'');if(v!==null){n.desc=v.trim().slice(0,160);save();renderLifeSet();}};nb.appendChild(d);});
+  const mb=$('#lfMem');mb.innerHTML='';L.mem.slice().reverse().forEach(m=>{const d=document.createElement('div');d.className='mem';d.innerHTML='<span>'+esc(m.text)+'</span><button class="mx">✕</button>';d.querySelector('.mx').onclick=()=>{L.mem=L.mem.filter(x=>x.id!==m.id);save();renderLifeSet();};mb.appendChild(d);});
+}
+$('#lifeSet').onclick=()=>{renderLifeSet();$('#mLife').classList.add('on');};
+$('#lfSave').onclick=()=>{const L=lifeState();L.scene.loc=$('#lfLoc').value.trim();L.scene.act=$('#lfAct').value.trim();L.scene.who=$('#lfWho').value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);L.len=$('#lfLen').value;L.summary=$('#lfSum').value.trim();save();$('#mLife').classList.remove('on');renderLife();toast('Đã lưu ✓');};
+$('#lfNpcAdd').onclick=()=>{const n=$('#lfNpcName').value.trim();if(!n)return;const L=lifeState();if(!L.npcs.some(x=>x.name.toLowerCase()===n.toLowerCase()))L.npcs.push({id:uid(),name:n.slice(0,30),desc:$('#lfNpcDesc').value.trim().slice(0,160)});$('#lfNpcName').value='';$('#lfNpcDesc').value='';save();renderLifeSet();};
+$('#lfClear').onclick=()=>{if(!confirm('Xoá toàn bộ cuộc sống RP (đoạn truyện, NPC, trí nhớ)? Tin nhắn với Đức Anh giữ nguyên.'))return;S.life={msgs:[],npcs:[],mem:[],summary:'',scene:{loc:'',act:'',who:[]},len:S.life&&S.life.len||'mid'};save();$('#mLife').classList.remove('on');renderLife();};
+
 $('#dSaveManual').onclick=()=>{const t=$('#dText').value.trim();if(!t)return;const cur=ensureDiaryDay(),sc=$('#dScope').value;(cur[sc]=cur[sc]||[]).push(t);const kw=$('#dKw').value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);cur.keywords=[...new Set([...(cur.keywords||[]),...kw])];$('#dText').value='';$('#dKw').value='';$('#diaryAddBox').style.display='none';save();renderDiary();toast('Đã ghi vào Nhật ký');};
 
 /* ---------- CÀI ĐẶT + QUẢN LÝ KEY ---------- */
@@ -1795,6 +1974,7 @@ function startIntro(){
 }
 function proactiveCheck(){
   if(!S.proactive||!hasKey()||!S.introDone||running||document.hidden)return;
+  if(lifeWithAnh())return;
   const now=wNow();if(now-(S.lastProactive||0)<3*3600e3)return;
   const real=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted),last=real[real.length-1];
   if(!last||now-last.ts<90*60e3)return;if(last.from==='a'&&now-last.ts<6*3600e3)return;
@@ -1804,6 +1984,7 @@ function proactiveCheck(){
 function nudgeList(){return String(S.nudgeMins||'').split(/[,;\s]+/).map(x=>parseFloat(x)).filter(x=>x>0).sort((a,b)=>a-b);}
 function nudgeCheck(){
   const L=nudgeList();if(!L.length||!hasKey()||!S.introDone||running)return;
+  if(lifeWithAnh())return;
   if(statusNow().k==='sleep')return;
   const real=S.msgs.filter(m=>(m.from==='u'||m.from==='a')&&!m.deleted);let i=real.length-1;
   if(i<0||real[i].from!=='a')return;
